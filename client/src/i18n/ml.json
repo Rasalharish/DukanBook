@@ -1,0 +1,61 @@
+{
+  "app_name": "Digital Khata",
+  "tagline": "നിങ്ങളുടെ സ്മാർട്ട് ബിസിനസ്സ് ലെഡ്ജർ",
+  "login": {
+    "title": "Digital Khata-ലേക്ക് സ്വാഗതം",
+    "subtitle": "തുടങ്ങാൻ ഫോൺ നമ്പർ നൽകുക",
+    "phone_placeholder": "ഫോൺ നമ്പർ (ഉദാ. 9876543210)",
+    "send_otp": "OTP അയക്കുക",
+    "otp_placeholder": "4 അക്ക OTP നൽകുക",
+    "verify": "പരിശോധിച്ച് ലോഗിൻ ചെയ്യുക",
+    "resend": "OTP വീണ്ടും അയക്കുക",
+    "dev_hint": "Dev mode: use OTP 1234",
+    "setup_title": "നിങ്ങളുടെ കട സജ്ജീകരിക്കുക",
+    "shop_name_placeholder": "കടയുടെ / ബിസിനസ്സിന്റെ പേര്",
+    "save_continue": "സേവ് ചെയ്ത് തുടരുക"
+  },
+  "nav": {
+    "home": "ഹോം",
+    "transactions": "ലെഡ്ജർ",
+    "parties": "പാർട്ടികൾ",
+    "inventory": "സ്റ്റോക്ക്",
+    "reports": "റിപ്പോർട്ടുകൾ"
+  },
+  "home": {
+    "greeting": "നമസ്കാരം",
+    "today_sales": "ഇന്നത്തെ വിൽപ്പന",
+    "pending_dues": "കുടിശ്ശിക",
+    "cash": "ക്യാഷ്",
+    "upi": "UPI",
+    "card": "കാർഡ്",
+    "add_entry": "എൻട്രി ചേർക്കുക",
+    "entries": "എൻട്രികൾ",
+    "recent_transactions": "സമീപകാല ഇടപാടുകൾ"
+  },
+  "transaction": {
+    "sale": "വിൽപ്പന",
+    "purchase": "പർച്ചേസ്",
+    "item_name": "സാധനത്തിന്റെ പേര്",
+    "quantity": "അളവ്",
+    "price": "വില",
+    "total": "ആകെ",
+    "party": "ഉപഭോക്താവ് / വിതരണക്കാരൻ",
+    "payment_mode": "പേയ്‌മെന്റ്",
+    "paid": "അടച്ചു",
+    "pending": "കുടിശ്ശിക",
+    "save": "സേവ് ചെയ്യുക",
+    "voice_hint": "സംസാരിക്കാൻ മൈക്കിൽ തൊടുക",
+    "listening": "കേൾക്കുന്നു..."
+  },
+  "sync": {
+    "online": "സിങ്ക് ചെയ്തു",
+    "offline": "ഓഫ്‌ലൈൻ",
+    "syncing": "സിങ്ക് ചെയ്യുന്നു..."
+  },
+  "errors": {
+    "required_field": "ഇത് നിർബന്ധമാണ്",
+    "invalid_phone": "ശരിയായ 10 അക്ക നമ്പർ നൽകുക",
+    "invalid_otp": "തെറ്റായ OTP. വീണ്ടും ശ്രമിക്കുക.",
+    "network": "കണക്ഷനില്ല. ഓഫ്‌ലൈനായി പ്രവർത്തിക്കുന്നു."
+  }
+}

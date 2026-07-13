@@ -1,0 +1,32 @@
+# Dependencies
+node_modules/
+package-lock.json
+
+# Builds
+dist/
+build/
+client/dist/
+
+# Android / iOS Capacitor
+android/
+ios/
+
+# Environment Variables
+.env
+.env.local
+.env.*.local
+*.env
+
+# SQLite Database
+data/
+server/data/
+*.db
+*.sqlite
+
+# OS generated files
+.DS_Store
+Thumbs.db
+
+# IDEs
+.vscode/
+.idea/

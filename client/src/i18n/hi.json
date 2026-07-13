@@ -1,0 +1,61 @@
+{
+  "app_name": "डिजिटल खाता",
+  "tagline": "आपका स्मार्ट बिज़नेस लेजर",
+  "login": {
+    "title": "डिजिटल खाता में आपका स्वागत है",
+    "subtitle": "शुरू करने के लिए अपना फ़ोन नंबर डालें",
+    "phone_placeholder": "फ़ोन नंबर (जैसे 9876543210)",
+    "send_otp": "OTP भेजें",
+    "otp_placeholder": "4 अंकों का OTP डालें",
+    "verify": "वेरीफाई करें और लॉगिन करें",
+    "resend": "OTP फिर से भेजें",
+    "dev_hint": "डेव मोड: OTP 1234 डालें",
+    "setup_title": "अपनी दुकान सेट करें",
+    "shop_name_placeholder": "दुकान / व्यवसाय का नाम",
+    "save_continue": "सेव करें और आगे बढ़ें"
+  },
+  "nav": {
+    "home": "होम",
+    "transactions": "लेजर",
+    "parties": "पार्टियाँ",
+    "inventory": "स्टॉक",
+    "reports": "रिपोर्ट"
+  },
+  "home": {
+    "greeting": "नमस्ते",
+    "today_sales": "आज की बिक्री",
+    "pending_dues": "बाकी रकम",
+    "cash": "नकद",
+    "upi": "UPI",
+    "card": "कार्ड",
+    "add_entry": "एंट्री जोड़ें",
+    "entries": "प्रविष्टियां",
+    "recent_transactions": "हाल के लेनदेन"
+  },
+  "transaction": {
+    "sale": "बिक्री",
+    "purchase": "खरीद",
+    "item_name": "सामान का नाम",
+    "quantity": "मात्रा",
+    "price": "प्रति यूनिट कीमत",
+    "total": "कुल",
+    "party": "ग्राहक / सप्लायर",
+    "payment_mode": "भुगतान",
+    "paid": "चुकाया",
+    "pending": "बाकी",
+    "save": "एंट्री सेव करें",
+    "voice_hint": "बोलने के लिए माइक दबाएं",
+    "listening": "सुन रहे हैं..."
+  },
+  "sync": {
+    "online": "सिंक हो गया",
+    "offline": "ऑफलाइन — स्थानीय रूप से सेव",
+    "syncing": "सिंक हो रहा है..."
+  },
+  "errors": {
+    "required_field": "यह फ़ील्ड जरूरी है",
+    "invalid_phone": "10 अंकों का सही फ़ोन नंबर डालें",
+    "invalid_otp": "गलत OTP। फिर से कोशिश करें।",
+    "network": "कनेक्शन नहीं है। ऑफलाइन काम हो रहा है।"
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "app_name": "DukanBook",
+  "tagline": "Your Smart Business Ledger",
+  "login": {
+    "title": "Welcome to DukanBook",
+    "subtitle": "Enter your phone number to get started",
+    "phone_placeholder": "Phone number (e.g. 9876543210)",
+    "send_otp": "Send OTP",
+    "otp_placeholder": "Enter 4-digit OTP",
+    "verify": "Verify & Login",
+    "resend": "Resend OTP",
+    "dev_hint": "Dev mode: use OTP 1234",
+    "setup_title": "Set up your shop",
+    "shop_name_placeholder": "Shop / Business name",
+    "save_continue": "Save & Continue"
+  },
+  "nav": {
+    "home": "Home",
+    "transactions": "Ledger",
+    "parties": "Parties",
+    "inventory": "Stock",
+    "reports": "Reports"
+  },
+  "home": {
+    "greeting": "Good day",
+    "today_sales": "Today's Sales",
+    "pending_dues": "Pending Dues",
+    "cash": "Cash",
+    "upi": "UPI",
+    "card": "Card",
+    "add_entry": "Add Entry",
+    "entries": "entries",
+    "recent_transactions": "Recent Transactions"
+  },
+  "transaction": {
+    "sale": "Sale",
+    "purchase": "Purchase",
+    "item_name": "Item name",
+    "quantity": "Quantity",
+    "price": "Price per unit",
+    "total": "Total",
+    "party": "Customer / Supplier",
+    "payment_mode": "Payment",
+    "paid": "Paid",
+    "pending": "Pending",
+    "save": "Save Entry",
+    "voice_hint": "Tap mic to speak",
+    "listening": "Listening..."
+  },
+  "sync": {
+    "online": "Synced",
+    "offline": "Offline — saved locally",
+    "syncing": "Syncing..."
+  },
+  "errors": {
+    "required_field": "This field is required",
+    "invalid_phone": "Enter a valid 10-digit phone number",
+    "invalid_otp": "Incorrect OTP. Try again.",
+    "network": "No connection. Working offline."
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "app_name": "Digital Khata",
+  "tagline": "உங்கள் ஸ்மார்ட் வணிக லெட்ஜர்",
+  "login": {
+    "title": "Digital Khata-விற்கு வரவேற்கிறோம்",
+    "subtitle": "தொடங்க உங்கள் தொலைபேசி எண்ணை உள்ளிடவும்",
+    "phone_placeholder": "தொலைபேசி எண் (உம். 9876543210)",
+    "send_otp": "OTP ஐ அனுப்பு",
+    "otp_placeholder": "4 இலக்க OTP ஐ உள்ளிடவும்",
+    "verify": "சரிபார்த்து உள்நுழையவும்",
+    "resend": "மீண்டும் OTP அனுப்பு",
+    "dev_hint": "Dev mode: use OTP 1234",
+    "setup_title": "உங்கள் கடையை அமைக்கவும்",
+    "shop_name_placeholder": "கடை / வணிகப் பெயர்",
+    "save_continue": "சேமித்து தொடரவும்"
+  },
+  "nav": {
+    "home": "முகப்பு",
+    "transactions": "லெட்ஜர்",
+    "parties": "வாடிக்கையாளர்",
+    "inventory": "ஸ்டாக்",
+    "reports": "அறிக்கை"
+  },
+  "home": {
+    "greeting": "வணக்கம்",
+    "today_sales": "இன்றைய விற்பனை",
+    "pending_dues": "நிலுவைத் தொகை",
+    "cash": "பணம்",
+    "upi": "UPI",
+    "card": "கார்டு",
+    "add_entry": "பதிவைச் சேர்",
+    "entries": "பதிவுகள்",
+    "recent_transactions": "சமீபத்திய பரிவர்த்தனைகள்"
+  },
+  "transaction": {
+    "sale": "விற்பனை",
+    "purchase": "கொள்முதல்",
+    "item_name": "பொருளின் பெயர்",
+    "quantity": "அளவு",
+    "price": "ஒரு யூனிட் விலை",
+    "total": "மொத்தம்",
+    "party": "வாடிக்கையாளர் / சப்ளையர்",
+    "payment_mode": "பணம் செலுத்தும் முறை",
+    "paid": "செலுத்தப்பட்டது",
+    "pending": "நிலுவையில் உள்ளது",
+    "save": "சேமி",
+    "voice_hint": "பேச மைக்கைத் தட்டவும்",
+    "listening": "கேட்கிறது..."
+  },
+  "sync": {
+    "online": "ஒத்திசைக்கப்பட்டது",
+    "offline": "ஆஃப்லைன் — சேமிக்கப்பட்டது",
+    "syncing": "ஒத்திசைக்கிறது..."
+  },
+  "errors": {
+    "required_field": "இந்த புலம் கட்டாயமானது",
+    "invalid_phone": "சரியான 10 இலக்க எண்ணை உள்ளிடவும்",
+    "invalid_otp": "தவறான OTP. மீண்டும் முயற்சிக்கவும்.",
+    "network": "இணைப்பு இல்லை. ஆஃப்லைனில் செயல்படுகிறது."
+  }
+}
