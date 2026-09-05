@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { getDateRangeSummary, getTopItems, getWeeklyTrend, getTransactions, getInventoryItems, getAllSaleTransactions, getCashFlowForecast } from '../db/operations';
 import { getParties } from '../db/operations';
-import { exportLedgerCsv } from '../utils/csvExport';
+import { exportLedgerCsv, exportTallyCsv } from '../utils/csvExport';
 import { predictAllItems, URGENCY_CONFIG, formatDate } from '../utils/reorderPredictor';
 
 const fmt  = (n) => '₹' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 0 });
@@ -112,7 +112,8 @@ export default function ReportsPage({ refreshKey }) {
   const [topItems,  setTopItems]  = useState([]);
   const [trend,     setTrend]     = useState([]);
   const [parties,   setParties]   = useState([]);
-  const [exporting, setExporting] = useState(false);
+  const [exporting,      setExporting]      = useState(false);
+  const [tallyExporting, setTallyExporting] = useState(false);
   const [reorderAlerts, setReorderAlerts] = useState([]);
   const [forecast, setForecast] = useState([]);
 
@@ -154,7 +155,6 @@ export default function ReportsPage({ refreshKey }) {
   const handleExport = useCallback(async () => {
     setExporting(true);
     try {
-      const { getTransactions: getTxns } = await import('../db/operations');
       const txns = await getTransactions({ from, to, limit: 9999 });
       const dateStr = new Date().toISOString().slice(0, 10);
       exportLedgerCsv(txns, [], `khata-ledger-${dateStr}.csv`);
@@ -163,34 +163,79 @@ export default function ReportsPage({ refreshKey }) {
     }
   }, [from, to]);
 
+  const handleTallyExport = useCallback(async () => {
+    setTallyExporting(true);
+    try {
+      const txns = await getTransactions({ from, to, limit: 9999 });
+      const dateStr = new Date().toISOString().slice(0, 10);
+      exportTallyCsv(txns, undefined, `tally-export-${dateStr}.csv`);
+    } finally {
+      setTallyExporting(false);
+    }
+  }, [from, to]);
+
   const maxTopItem = (topItems && topItems[0]?.total) || 1;
   const maxTrend = Math.max(...(trend || []).map(d => Math.max(d?.sales || 0, d?.purchases || 0)), 1);
 
   return (
     <div>
-      {/* ── Page Header ─────────────────────────────────── */}
-      <div className="page-header" style={{ paddingTop: 'var(--space-5)' }}>
-        <h1 className="page-title">📊 Reports</h1>
-        <button
-          id="export-csv-btn"
-          type="button"
-          className="btn btn-outline btn-sm"
-          onClick={handleExport}
-          disabled={exporting}
-          style={{ gap: 'var(--space-2)' }}
-        >
-          {exporting ? <span className="spinner" style={{ width: 14, height: 14 }} /> : (
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-              <polyline points="7 10 12 15 17 10"/>
-              <line x1="12" y1="15" x2="12" y2="3"/>
-            </svg>
-          )}
-          Export CSV
-        </button>
+      {/* ── Page Header Banner ────────────────────────────── */}
+      <div className="hero-banner" style={{ margin: 'var(--space-4)', marginBottom: 0 }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 'var(--space-3)' }}>
+          <div>
+            <h1 style={{ color: 'white', fontSize: 'var(--text-xl)', fontWeight: 'var(--fw-extrabold)', display: 'flex', alignItems: 'center', gap: 'var(--space-2)', margin: 0 }}>
+              <span>📊</span>
+              <span>Financial Reports & GST</span>
+            </h1>
+            <p style={{ color: 'rgba(255,255,255,0.75)', fontSize: 'var(--text-xs)', marginTop: 4, fontWeight: 'var(--fw-medium)' }}>
+              Profit & Loss, Sales analytics, and Tally ERP vouchers
+            </p>
+          </div>
+
+          <div style={{ display: 'flex', gap: 'var(--space-2)', flexWrap: 'wrap' }}>
+            <button
+              id="export-csv-btn"
+              type="button"
+              className="btn btn-sm"
+              onClick={handleExport}
+              disabled={exporting}
+              style={{
+                background: 'rgba(255,255,255,0.18)',
+                color: 'white',
+                border: '1px solid rgba(255,255,255,0.3)',
+                borderRadius: 'var(--radius-full)',
+                padding: '6px 14px',
+                fontSize: 'var(--text-xs)',
+                fontWeight: 'var(--fw-bold)',
+                backdropFilter: 'blur(8px)',
+              }}
+            >
+              {exporting ? <span className="spinner" style={{ width: 12, height: 12 }} /> : '📥 CSV Export'}
+            </button>
+            <button
+              id="export-tally-btn"
+              type="button"
+              className="btn btn-sm"
+              onClick={handleTallyExport}
+              disabled={tallyExporting}
+              style={{
+                background: 'var(--color-accent)',
+                color: 'white',
+                border: 'none',
+                borderRadius: 'var(--radius-full)',
+                padding: '6px 14px',
+                fontSize: 'var(--text-xs)',
+                fontWeight: 'var(--fw-bold)',
+                boxShadow: 'var(--shadow-accent)',
+              }}
+            >
+              {tallyExporting ? <span className="spinner" style={{ width: 12, height: 12 }} /> : '📊 Tally Export'}
+            </button>
+          </div>
+        </div>
       </div>
 
-      <div className="page-content" style={{ paddingTop: 'var(--space-3)' }}>
+      <div className="page-content" style={{ paddingTop: 'var(--space-4)' }}>
         {/* ── Date Range Selector ────────────────────────── */}
         <div className="report-preset-row">
           {PRESETS.map(p => (

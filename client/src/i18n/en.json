@@ -1,8 +1,8 @@
 {
-  "app_name": "DukanBook",
+  "app_name": "Bookyzy",
   "tagline": "Your Smart Business Ledger",
   "login": {
-    "title": "Welcome to DukanBook",
+    "title": "Welcome to Bookyzy",
     "subtitle": "Enter your phone number to get started",
     "phone_placeholder": "Phone number (e.g. 9876543210)",
     "send_otp": "Send OTP",
@@ -19,7 +19,8 @@
     "transactions": "Ledger",
     "parties": "Parties",
     "inventory": "Stock",
-    "reports": "Reports"
+    "reports": "Reports",
+    "chat": "Chat / AI"
   },
   "home": {
     "greeting": "Good day",

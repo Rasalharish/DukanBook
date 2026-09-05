@@ -142,32 +142,58 @@ function PartyDetail({ party, detail, score, onBack }) {
           </div>
         </div>
 
-        {/* WhatsApp Reminder Button */}
-        {bal > 0 && party.contact_info && (
-          <a
-            href={`https://wa.me/91${party.contact_info.replace(/\D/g, '')}?text=${encodeURIComponent(`Dear ${party.name},\n\nYour payment of ₹${Math.abs(bal).toLocaleString('en-IN')} is pending with us.\n\nPlease pay at your earliest convenience.\n\nThank you,\n${''} - DukanBook`)}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            style={{
-              display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 'var(--space-2)',
-              background: 'hsl(142,70%,45%)', color: 'white',
-              borderRadius: 'var(--radius-md)', padding: 'var(--space-3) var(--space-4)',
-              fontWeight: 'var(--fw-bold)', fontSize: 'var(--text-sm)',
-              textDecoration: 'none', marginTop: 'var(--space-3)',
-              boxShadow: '0 2px 8px hsla(142,70%,40%,0.4)',
-              transition: 'opacity var(--dur-fast)',
-            }}
-          >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/>
-            </svg>
-            Send WhatsApp Reminder
-          </a>
-        )}
-        {bal > 0 && !party.contact_info && (
-          <div style={{ marginTop: 'var(--space-3)', fontSize: 'var(--text-xs)', color: 'hsla(0,0%,100%,0.5)', textAlign: 'center' }}>
-            Add phone number to enable WhatsApp reminders
+        {/* WhatsApp Buttons */}
+        {party.contact_info ? (
+          <div style={{ display: 'flex', gap: 'var(--space-2)', marginTop: 'var(--space-3)' }}>
+            <a
+              href={`https://wa.me/91${party.contact_info.replace(/\D/g, '')}?text=${encodeURIComponent(`Dear ${party.name},\n\nYour current balance with us is ${bal > 0 ? '₹' + bal + ' due' : bal < 0 ? '₹' + (-bal) + ' advance' : 'clear'}.\n\nThank you,\n- Bookyzy`)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{
+                flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 'var(--space-2)',
+                background: 'var(--color-bg-card)', color: 'hsl(142,70%,45%)', border: '1px solid hsl(142,70%,45%)',
+                borderRadius: 'var(--radius-md)', padding: 'var(--space-2) var(--space-3)',
+                fontWeight: 'var(--fw-bold)', fontSize: 'var(--text-sm)', textDecoration: 'none',
+              }}
+            >
+              Share Balance
+            </a>
+            {bal > 0 && (
+              <button
+                type="button"
+                onClick={async () => {
+                  try {
+                    const res = await fetch('http://localhost:3001/api/whatsapp/send-reminder', {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${localStorage.getItem('token')}` },
+                      body: JSON.stringify({ phone: party.contact_info, message: `Reminder: ₹${bal} is due.` })
+                    });
+                    if (res.ok) alert('Mock reminder sent via server!');
+                  } catch (e) {
+                    console.error(e);
+                  }
+                }}
+                style={{
+                  flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 'var(--space-2)',
+                  background: 'hsl(142,70%,45%)', color: 'white', border: 'none', cursor: 'pointer',
+                  borderRadius: 'var(--radius-md)', padding: 'var(--space-2) var(--space-3)',
+                  fontWeight: 'var(--fw-bold)', fontSize: 'var(--text-sm)',
+                  boxShadow: '0 2px 8px hsla(142,70%,40%,0.4)'
+                }}
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/>
+                </svg>
+                Send Reminder
+              </button>
+            )}
           </div>
+        ) : (
+          bal > 0 && (
+            <div style={{ marginTop: 'var(--space-3)', fontSize: 'var(--text-xs)', color: 'hsla(0,0%,100%,0.5)', textAlign: 'center' }}>
+              Add phone number to enable WhatsApp sharing
+            </div>
+          )
         )}
       </div>
 
@@ -351,29 +377,30 @@ export default function PartiesPage({ refreshKey }) {
 
   return (
     <div>
-      {/* Header */}
-      <div style={{ background: 'linear-gradient(135deg, hsl(247,72%,22%), hsl(247,72%,38%))', padding: 'var(--space-5) var(--space-4) var(--space-4)' }}>
-        <h1 style={{ color: 'white', fontSize: 'var(--text-xl)', fontWeight: 'var(--fw-bold)', marginBottom: 'var(--space-3)' }}>
-          👥 {t('nav.parties')}
+      {/* Header Banner */}
+      <div className="hero-banner" style={{ margin: 'var(--space-4)', marginBottom: 0 }}>
+        <h1 style={{ color: 'white', fontSize: 'var(--text-xl)', fontWeight: 'var(--fw-extrabold)', marginBottom: 'var(--space-3)', display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
+          <span>👥</span>
+          <span>{t('nav.parties')}</span>
         </h1>
-        <div style={{ display: 'flex', gap: 'var(--space-3)', flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', gap: 'var(--space-3)', flexWrap: 'wrap', alignItems: 'center' }}>
           {totalDue > 0 && (
-            <div style={{ background: 'hsla(0,0%,100%,0.12)', borderRadius: 'var(--radius-md)', padding: 'var(--space-2) var(--space-4)', display: 'inline-flex', gap: 'var(--space-3)', alignItems: 'center' }}>
-              <span style={{ color: 'hsla(0,0%,100%,0.7)', fontSize: 'var(--text-xs)' }}>Total due</span>
-              <span style={{ color: 'hsl(38,90%,75%)', fontWeight: 'var(--fw-bold)', fontSize: 'var(--text-lg)' }}>{fmt(totalDue)}</span>
+            <div style={{ background: 'rgba(255,255,255,0.12)', border: '1px solid rgba(255,255,255,0.2)', borderRadius: 'var(--radius-lg)', padding: 'var(--space-2) var(--space-4)', display: 'inline-flex', gap: 'var(--space-3)', alignItems: 'center' }}>
+              <span style={{ color: 'rgba(255,255,255,0.75)', fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-medium)' }}>Total customer due:</span>
+              <span style={{ color: '#FEF08A', fontWeight: 'var(--fw-extrabold)', fontSize: 'var(--text-lg)' }}>{fmt(totalDue)}</span>
             </div>
           )}
           {/* Risk summary pills */}
           {tab === 'customer' && (highRisk > 0 || mediumRisk > 0) && (
             <div style={{ display: 'flex', gap: 'var(--space-2)', alignItems: 'center' }}>
               {highRisk > 0 && (
-                <span style={{ background: 'hsla(0,72%,51%,0.25)', color: 'hsl(0,80%,75%)', borderRadius: 'var(--radius-full)', padding: '3px 10px', fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-bold)' }}>
+                <span style={{ background: 'rgba(239,68,68,0.25)', color: '#FCA5A5', borderRadius: 'var(--radius-full)', padding: '4px 12px', fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-bold)', border: '1px solid rgba(239,68,68,0.3)' }}>
                   🔴 {highRisk} high risk
                 </span>
               )}
               {mediumRisk > 0 && (
-                <span style={{ background: 'hsla(38,92%,50%,0.25)', color: 'hsl(38,90%,70%)', borderRadius: 'var(--radius-full)', padding: '3px 10px', fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-bold)' }}>
-                  🟡 {mediumRisk} medium
+                <span style={{ background: 'rgba(245,158,11,0.25)', color: '#FDE047', borderRadius: 'var(--radius-full)', padding: '4px 12px', fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-bold)', border: '1px solid rgba(245,158,11,0.3)' }}>
+                  🟡 {mediumRisk} medium risk
                 </span>
               )}
             </div>
@@ -381,22 +408,42 @@ export default function PartiesPage({ refreshKey }) {
         </div>
       </div>
 
-      {/* Tabs */}
-      <div style={{ display: 'flex', borderBottom: '1px solid var(--color-border)', background: 'var(--color-bg-card)' }}>
-        {[['customer', '🛒 Customers'], ['supplier', '🚚 Suppliers']].map(([key, label]) => (
-          <button key={key} id={`party-tab-${key}`} type="button"
-            onClick={() => setTab(key)}
-            style={{
-              flex: 1, padding: 'var(--space-3)', border: 'none', background: 'transparent',
-              fontFamily: 'inherit', fontSize: 'var(--text-sm)', cursor: 'pointer',
-              fontWeight: tab === key ? 'var(--fw-bold)' : 'var(--fw-medium)',
-              color: tab === key ? 'var(--color-primary)' : 'var(--color-text-muted)',
-              borderBottom: tab === key ? '2px solid var(--color-primary)' : '2px solid transparent',
-              transition: 'all var(--dur-fast)',
-            }}>
-            {label}
-          </button>
-        ))}
+      {/* Material 3 Segmented Filter Tabs */}
+      <div style={{ padding: 'var(--space-3) var(--space-4) 0' }}>
+        <div style={{
+          display: 'inline-flex',
+          background: 'var(--color-bg-card)',
+          border: '1px solid var(--color-border)',
+          borderRadius: 'var(--radius-full)',
+          padding: 3,
+          width: '100%',
+          boxShadow: 'var(--shadow-xs)'
+        }}>
+          {[['customer', '🛒 Customers'], ['supplier', '🚚 Suppliers']].map(([key, label]) => (
+            <button
+              key={key}
+              id={`party-tab-${key}`}
+              type="button"
+              onClick={() => setTab(key)}
+              style={{
+                flex: 1,
+                padding: '8px 16px',
+                border: 'none',
+                borderRadius: 'var(--radius-full)',
+                background: tab === key ? 'var(--color-primary)' : 'transparent',
+                color: tab === key ? 'white' : 'var(--color-text-secondary)',
+                fontFamily: 'inherit',
+                fontSize: 'var(--text-sm)',
+                fontWeight: tab === key ? 'var(--fw-bold)' : 'var(--fw-medium)',
+                cursor: 'pointer',
+                transition: 'all var(--dur-base) var(--ease-spring)',
+                boxShadow: tab === key ? 'var(--shadow-sm)' : 'none',
+              }}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
       </div>
 
       <div className="page-content" style={{ paddingTop: 'var(--space-4)' }}>

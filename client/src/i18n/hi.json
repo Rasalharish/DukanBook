@@ -1,8 +1,8 @@
 {
-  "app_name": "डिजिटल खाता",
+  "app_name": "Bookyzy (बुकीज़ी)",
   "tagline": "आपका स्मार्ट बिज़नेस लेजर",
   "login": {
-    "title": "डिजिटल खाता में आपका स्वागत है",
+    "title": "Bookyzy में आपका स्वागत है",
     "subtitle": "शुरू करने के लिए अपना फ़ोन नंबर डालें",
     "phone_placeholder": "फ़ोन नंबर (जैसे 9876543210)",
     "send_otp": "OTP भेजें",
@@ -19,7 +19,8 @@
     "transactions": "लेजर",
     "parties": "पार्टियाँ",
     "inventory": "स्टॉक",
-    "reports": "रिपोर्ट"
+    "reports": "रिपोर्ट",
+    "chat": "चैट / AI"
   },
   "home": {
     "greeting": "नमस्ते",

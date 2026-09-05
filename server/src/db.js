@@ -67,10 +67,13 @@ function initSchema() {
 
     -- Users (phone-based auth)
     CREATE TABLE IF NOT EXISTS users (
-      id           TEXT PRIMARY KEY,
-      phone        TEXT NOT NULL UNIQUE,
-      shop_name    TEXT,
-      created_at   TEXT NOT NULL DEFAULT (datetime('now'))
+      id            TEXT PRIMARY KEY,
+      phone         TEXT NOT NULL UNIQUE,
+      shop_name     TEXT,
+      ingest_token  TEXT UNIQUE,
+      wa_phone      TEXT,
+      wa_enabled    INTEGER DEFAULT 0,
+      created_at    TEXT NOT NULL DEFAULT (datetime('now'))
     );
 
     -- Sync queue (tracks what needs to be synced)
@@ -89,6 +92,22 @@ function initSchema() {
     CREATE INDEX IF NOT EXISTS idx_payments_txn        ON payments(transaction_id);
     CREATE INDEX IF NOT EXISTS idx_sync_queue_table    ON sync_queue(table_name);
   `);
+
+  // Migration: add ingest_token column if it doesn't exist yet (for existing DBs)
+  try {
+    db.exec(`ALTER TABLE users ADD COLUMN ingest_token TEXT`);
+    db.exec(`CREATE UNIQUE INDEX IF NOT EXISTS idx_users_ingest_token ON users(ingest_token)`);
+    console.log('✅ Migration: added ingest_token column to users');
+  } catch (e) {
+    try { db.exec(`CREATE UNIQUE INDEX IF NOT EXISTS idx_users_ingest_token ON users(ingest_token)`); } catch {}
+  }
+
+  // Migration: add wa_phone and wa_enabled
+  try {
+    db.exec(`ALTER TABLE users ADD COLUMN wa_phone TEXT`);
+    db.exec(`ALTER TABLE users ADD COLUMN wa_enabled INTEGER DEFAULT 0`);
+    console.log('✅ Migration: added WhatsApp settings columns to users');
+  } catch (e) {}
 
   console.log('✅ Database schema initialized at:', DB_PATH);
 }

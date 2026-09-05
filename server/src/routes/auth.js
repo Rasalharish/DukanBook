@@ -1,6 +1,7 @@
 const express = require('express');
 const https   = require('https');
 const { v4: uuidv4 } = require('uuid');
+const crypto  = require('crypto');
 const db = require('../db');
 const { generateOTP, verifyOTP, issueToken } = require('../auth');
 
@@ -21,7 +22,7 @@ async function sendSmsOtp(phone, otp) {
 
   // Strip +91 prefix, keep 10 digits
   const digits = phone.replace(/\D/g, '').slice(-10);
-  const message = `Your DukanBook OTP is ${otp}. Valid for 10 minutes. Do not share.`;
+  const message = `Your Bookyzy OTP is ${otp}. Valid for 10 minutes. Do not share.`;
 
   return new Promise((resolve, reject) => {
     const params = new URLSearchParams({
@@ -104,13 +105,27 @@ router.post('/verify-otp', (req, res) => {
   // Find or create user
   let user = db.prepare('SELECT * FROM users WHERE phone = ?').get(phone);
   if (!user) {
-    const id = uuidv4();
-    db.prepare('INSERT INTO users (id, phone) VALUES (?, ?)').run(id, phone);
+    const id           = uuidv4();
+    const ingestToken  = crypto.randomBytes(20).toString('hex');
+    db.prepare('INSERT INTO users (id, phone, ingest_token) VALUES (?, ?, ?)').run(id, phone, ingestToken);
     user = db.prepare('SELECT * FROM users WHERE id = ?').get(id);
+  } else if (!user.ingest_token) {
+    // Backfill token for existing users on first login
+    const ingestToken = crypto.randomBytes(20).toString('hex');
+    db.prepare('UPDATE users SET ingest_token = ? WHERE id = ?').run(ingestToken, user.id);
+    user = db.prepare('SELECT * FROM users WHERE id = ?').get(user.id);
   }
 
   const token = issueToken(user.id, user.phone);
-  res.json({ token, user: { id: user.id, phone: user.phone, shop_name: user.shop_name } });
+  res.json({
+    token,
+    user: {
+      id:           user.id,
+      phone:        user.phone,
+      shop_name:    user.shop_name,
+      ingest_token: user.ingest_token,
+    },
+  });
 });
 
 // POST /api/auth/update-shop
@@ -118,6 +133,13 @@ const { requireAuth } = require('../auth');
 router.post('/update-shop', requireAuth, (req, res) => {
   const { shop_name } = req.body;
   db.prepare('UPDATE users SET shop_name = ? WHERE id = ?').run(shop_name, req.user.userId);
+  res.json({ success: true });
+});
+
+// PUT /api/auth/profile
+router.put('/profile', requireAuth, (req, res) => {
+  const { wa_phone, wa_enabled } = req.body;
+  db.prepare('UPDATE users SET wa_phone = ?, wa_enabled = ? WHERE id = ?').run(wa_phone, wa_enabled, req.user.userId);
   res.json({ success: true });
 });
 

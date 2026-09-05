@@ -66,3 +66,39 @@ function triggerDownload(content, filename, mimeType) {
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
 }
+
+/**
+ * Export transactions in Tally-compatible format.
+ * Columns: Date, Ledger Name, Voucher Type, Dr Amount, Cr Amount, Narration
+ *
+ * @param {Object[]} transactions - Transaction records from IndexedDB
+ * @param {string}   shopName     - Shop/ledger name
+ * @param {string}   [filename]   - Default filename
+ */
+export function exportTallyCsv(transactions, shopName = 'My Shop', filename) {
+  const today = new Date().toISOString().slice(0, 10);
+  const safeFilename = filename || `tally-export-${today}.csv`;
+
+  const headers = ['Date', 'Ledger Name', 'Voucher Type', 'Dr Amount', 'Cr Amount', 'Narration'];
+
+  const rows = transactions.map(t => {
+    const ledger      = escapeCsv(t.item_name || 'General');
+    const voucherType = t.type === 'sale' ? 'Sales' : 'Purchase';
+    const drAmt       = t.type === 'sale'     ? ''       : (t.total ?? '');
+    const crAmt       = t.type === 'sale'     ? t.total  : '';
+    const narration   = escapeCsv(
+      `${t.item_name || ''} | Qty: ${t.quantity || ''} × ₹${t.unit_price || ''}`
+      + (t.notes ? ` | ${t.notes}` : '')
+    );
+    // Format date as DD-MMM-YYYY for Tally compatibility
+    const d = new Date((t.date || today) + 'T00:00:00');
+    const tallyDate = d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
+      .replace(/ /g, '-');
+
+    return [tallyDate, ledger, voucherType, drAmt, crAmt, narration].join(',');
+  });
+
+  const csv = [headers.join(','), ...rows].join('\r\n');
+  triggerDownload(csv, safeFilename, 'text/csv;charset=utf-8;');
+}
+

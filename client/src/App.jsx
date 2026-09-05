@@ -12,7 +12,10 @@ import LedgerPage from './pages/LedgerPage';
 import PartiesPage from './pages/PartiesPage';
 import InventoryPage from './pages/InventoryPage';
 import ReportsPage from './pages/ReportsPage';
+import ChatPage from './pages/ChatPage';
+import ShareTargetPage from './pages/ShareTargetPage';
 import ErrorBoundary from './components/ErrorBoundary';
+import { ThemeProvider } from './context/ThemeContext';
 import './styles/index.css';
 
 function AppShell() {
@@ -43,7 +46,7 @@ function AppShell() {
           </svg>
         </div>
         <div className="spinner" style={{ width: 32, height: 32 }} />
-        <span style={{ color: 'var(--color-text-secondary)', fontSize: 'var(--text-sm)' }}>Loading DukanBook…</span>
+        <span style={{ color: 'var(--color-text-secondary)', fontSize: 'var(--text-sm)' }}>Loading Bookyzy…</span>
       </div>
     );
   }
@@ -58,12 +61,14 @@ function AppShell() {
 
       <main className="main-content">
         <Routes>
-          <Route path="/"          element={<ErrorBoundary><HomePage refreshKey={refreshKey} onAddEntry={openSheet} /></ErrorBoundary>} />
-          <Route path="/ledger"    element={<ErrorBoundary><LedgerPage refreshKey={refreshKey} /></ErrorBoundary>} />
-          <Route path="/parties"   element={<ErrorBoundary><PartiesPage refreshKey={refreshKey} /></ErrorBoundary>} />
-          <Route path="/inventory" element={<ErrorBoundary><InventoryPage refreshKey={refreshKey} /></ErrorBoundary>} />
-          <Route path="/reports"   element={<ErrorBoundary><ReportsPage refreshKey={refreshKey} /></ErrorBoundary>} />
-          <Route path="*"          element={<Navigate to="/" replace />} />
+          <Route path="/"            element={<ErrorBoundary><HomePage refreshKey={refreshKey} onAddEntry={openSheet} /></ErrorBoundary>} />
+          <Route path="/ledger"      element={<ErrorBoundary><LedgerPage refreshKey={refreshKey} /></ErrorBoundary>} />
+          <Route path="/parties"     element={<ErrorBoundary><PartiesPage refreshKey={refreshKey} /></ErrorBoundary>} />
+          <Route path="/inventory"   element={<ErrorBoundary><InventoryPage refreshKey={refreshKey} /></ErrorBoundary>} />
+          <Route path="/reports"     element={<ErrorBoundary><ReportsPage refreshKey={refreshKey} /></ErrorBoundary>} />
+          <Route path="/chat"        element={<ErrorBoundary><ChatPage /></ErrorBoundary>} />
+          <Route path="/share-target" element={<ErrorBoundary><ShareTargetPage /></ErrorBoundary>} />
+          <Route path="*"            element={<Navigate to="/" replace />} />
         </Routes>
       </main>
 
@@ -94,14 +99,16 @@ function AppShell() {
 
 export default function App() {
   return (
-    <I18nProvider>
-      <ToastProvider>
-        <AuthProvider>
-          <BrowserRouter>
-            <AppShell />
-          </BrowserRouter>
-        </AuthProvider>
-      </ToastProvider>
-    </I18nProvider>
+    <ThemeProvider>
+      <I18nProvider>
+        <ToastProvider>
+          <AuthProvider>
+            <BrowserRouter>
+              <AppShell />
+            </BrowserRouter>
+          </AuthProvider>
+        </ToastProvider>
+      </I18nProvider>
+    </ThemeProvider>
   );
 }

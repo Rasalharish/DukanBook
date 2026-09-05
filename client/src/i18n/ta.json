@@ -1,8 +1,8 @@
 {
-  "app_name": "Digital Khata",
+  "app_name": "Bookyzy",
   "tagline": "உங்கள் ஸ்மார்ட் வணிக லெட்ஜர்",
   "login": {
-    "title": "Digital Khata-விற்கு வரவேற்கிறோம்",
+    "title": "Bookyzy-விற்கு வரவேற்கிறோம்",
     "subtitle": "தொடங்க உங்கள் தொலைபேசி எண்ணை உள்ளிடவும்",
     "phone_placeholder": "தொலைபேசி எண் (உம். 9876543210)",
     "send_otp": "OTP ஐ அனுப்பு",

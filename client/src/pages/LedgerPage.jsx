@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { useI18n } from '../i18n/I18nContext';
 import { getTransactions, updateTransaction, deleteTransaction } from '../db/operations';
 import { useToast } from '../hooks/useToast';
+import InvoiceModal from '../components/InvoiceModal';
 
 const fmt = (n) => '₹' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
 
@@ -178,12 +179,13 @@ function DeleteDialog({ txn, onClose, onDeleted }) {
 // ─── Main Page ────────────────────────────────────────────────
 export default function LedgerPage({ refreshKey }) {
   const { t } = useI18n();
-  const [txns,      setTxns]      = useState([]);
-  const [filter,    setFilter]    = useState('all');
-  const [loading,   setLoading]   = useState(true);
-  const [totals,    setTotals]    = useState({ sales: 0, purchases: 0 });
-  const [editTxn,   setEditTxn]   = useState(null);
-  const [deleteTxn, setDeleteTxn] = useState(null);
+  const [txns,       setTxns]       = useState([]);
+  const [filter,     setFilter]     = useState('all');
+  const [loading,    setLoading]    = useState(true);
+  const [totals,     setTotals]     = useState({ sales: 0, purchases: 0 });
+  const [editTxn,    setEditTxn]    = useState(null);
+  const [deleteTxn,  setDeleteTxn]  = useState(null);
+  const [invoiceTxn, setInvoiceTxn] = useState(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -212,51 +214,60 @@ export default function LedgerPage({ refreshKey }) {
 
   return (
     <div>
-      {/* Header */}
-      <div style={{
-        background: 'linear-gradient(135deg, var(--color-primary-dark), var(--color-primary))',
-        padding: 'var(--space-5) var(--space-4) var(--space-4)',
-      }}>
-        <h1 style={{ color: 'white', fontSize: 'var(--text-xl)', fontWeight: 'var(--fw-bold)', marginBottom: 'var(--space-4)' }}>
-          📒 {t('nav.transactions')}
+      {/* Header Banner */}
+      <div className="hero-banner" style={{ margin: 'var(--space-4)', marginBottom: 0 }}>
+        <h1 style={{ color: 'white', fontSize: 'var(--text-xl)', fontWeight: 'var(--fw-extrabold)', marginBottom: 'var(--space-4)', display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
+          <span>📒</span>
+          <span>{t('nav.transactions')}</span>
         </h1>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-3)' }}>
-          <div style={{ background: 'hsla(0,0%,100%,0.12)', borderRadius: 'var(--radius-md)', padding: 'var(--space-3) var(--space-4)' }}>
-            <div style={{ color: 'hsla(0,0%,100%,0.7)', fontSize: 'var(--text-xs)', marginBottom: 2 }}>Total Sales</div>
-            <div style={{ color: 'hsl(152,80%,70%)', fontWeight: 'var(--fw-bold)', fontSize: 'var(--text-xl)' }}>{fmt(totals.sales)}</div>
+          <div style={{ background: 'rgba(255,255,255,0.12)', border: '1px solid rgba(255,255,255,0.2)', borderRadius: 'var(--radius-lg)', padding: 'var(--space-3) var(--space-4)' }}>
+            <div style={{ color: 'rgba(255,255,255,0.75)', fontSize: 'var(--text-xs)', marginBottom: 2, fontWeight: 'var(--fw-medium)' }}>Total Sales</div>
+            <div style={{ color: '#86EFAC', fontWeight: 'var(--fw-extrabold)', fontSize: 'var(--text-xl)' }}>{fmt(totals.sales)}</div>
           </div>
-          <div style={{ background: 'hsla(0,0%,100%,0.12)', borderRadius: 'var(--radius-md)', padding: 'var(--space-3) var(--space-4)' }}>
-            <div style={{ color: 'hsla(0,0%,100%,0.7)', fontSize: 'var(--text-xs)', marginBottom: 2 }}>Total Purchases</div>
-            <div style={{ color: 'hsl(38,90%,75%)', fontWeight: 'var(--fw-bold)', fontSize: 'var(--text-xl)' }}>{fmt(totals.purchases)}</div>
+          <div style={{ background: 'rgba(255,255,255,0.12)', border: '1px solid rgba(255,255,255,0.2)', borderRadius: 'var(--radius-lg)', padding: 'var(--space-3) var(--space-4)' }}>
+            <div style={{ color: 'rgba(255,255,255,0.75)', fontSize: 'var(--text-xs)', marginBottom: 2, fontWeight: 'var(--fw-medium)' }}>Total Purchases</div>
+            <div style={{ color: '#FDE047', fontWeight: 'var(--fw-extrabold)', fontSize: 'var(--text-xl)' }}>{fmt(totals.purchases)}</div>
           </div>
         </div>
       </div>
 
-      {/* Filter Tabs */}
-      <div style={{ display: 'flex', borderBottom: '1px solid var(--color-border)', background: 'var(--color-bg-card)' }}>
-        {FILTER_TABS.map(tab => (
-          <button
-            key={tab.key}
-            id={`filter-${tab.key}`}
-            type="button"
-            onClick={() => setFilter(tab.key)}
-            style={{
-              flex: 1,
-              padding: 'var(--space-3)',
-              border: 'none',
-              background: 'transparent',
-              fontFamily: 'inherit',
-              fontSize: 'var(--text-sm)',
-              fontWeight: filter === tab.key ? 'var(--fw-bold)' : 'var(--fw-medium)',
-              color: filter === tab.key ? 'var(--color-primary)' : 'var(--color-text-muted)',
-              borderBottom: filter === tab.key ? '2px solid var(--color-primary)' : '2px solid transparent',
-              cursor: 'pointer',
-              transition: 'all var(--dur-fast)',
-            }}
-          >
-            {tab.label}
-          </button>
-        ))}
+      {/* Material 3 Segmented Filter Pills */}
+      <div style={{ padding: 'var(--space-3) var(--space-4) 0', display: 'flex', gap: 'var(--space-2)' }}>
+        <div style={{
+          display: 'inline-flex',
+          background: 'var(--color-bg-card)',
+          border: '1px solid var(--color-border)',
+          borderRadius: 'var(--radius-full)',
+          padding: 3,
+          width: '100%',
+          boxShadow: 'var(--shadow-xs)'
+        }}>
+          {FILTER_TABS.map(tab => (
+            <button
+              key={tab.key}
+              id={`filter-${tab.key}`}
+              type="button"
+              onClick={() => setFilter(tab.key)}
+              style={{
+                flex: 1,
+                padding: '8px 16px',
+                border: 'none',
+                borderRadius: 'var(--radius-full)',
+                background: filter === tab.key ? 'var(--color-primary)' : 'transparent',
+                color: filter === tab.key ? 'white' : 'var(--color-text-secondary)',
+                fontFamily: 'inherit',
+                fontSize: 'var(--text-sm)',
+                fontWeight: filter === tab.key ? 'var(--fw-bold)' : 'var(--fw-medium)',
+                cursor: 'pointer',
+                transition: 'all var(--dur-base) var(--ease-spring)',
+                boxShadow: filter === tab.key ? 'var(--shadow-sm)' : 'none',
+              }}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
       </div>
 
       <div className="page-content" style={{ paddingTop: 'var(--space-4)' }}>
@@ -289,6 +300,7 @@ export default function LedgerPage({ refreshKey }) {
               transactions={grouped[date]}
               onEdit={setEditTxn}
               onDelete={setDeleteTxn}
+              onInvoice={setInvoiceTxn}
             />
           ))
         )}
@@ -311,11 +323,19 @@ export default function LedgerPage({ refreshKey }) {
           onDeleted={load}
         />
       )}
+
+      {/* Invoice Modal */}
+      {invoiceTxn && (
+        <InvoiceModal
+          prefillTxn={invoiceTxn}
+          onClose={() => setInvoiceTxn(null)}
+        />
+      )}
     </div>
   );
 }
 
-function DateGroup({ date, transactions, onEdit, onDelete }) {
+function DateGroup({ date, transactions, onEdit, onDelete, onInvoice }) {
   const dayTotal = transactions.reduce((s, t) => t.type === 'sale' ? s + t.total : s - t.total, 0);
   const label = formatDateLabel(date);
 
@@ -338,14 +358,14 @@ function DateGroup({ date, transactions, onEdit, onDelete }) {
       </div>
       <div className="txn-list">
         {transactions.map(txn => (
-          <TxnRow key={txn.id} txn={txn} onEdit={onEdit} onDelete={onDelete} />
+          <TxnRow key={txn.id} txn={txn} onEdit={onEdit} onDelete={onDelete} onInvoice={onInvoice} />
         ))}
       </div>
     </div>
   );
 }
 
-function TxnRow({ txn, onEdit, onDelete }) {
+function TxnRow({ txn, onEdit, onDelete, onInvoice }) {
   const isSale = txn.type === 'sale';
   const [showActions, setShowActions] = useState(false);
   const timeStr = txn.created_at
@@ -373,12 +393,12 @@ function TxnRow({ txn, onEdit, onDelete }) {
         </div>
         {/* Inline edit/delete actions */}
         {showActions && (
-          <div style={{ display: 'flex', gap: 'var(--space-2)', marginTop: 'var(--space-2)' }}
+          <div style={{ display: 'flex', gap: 'var(--space-2)', marginTop: 'var(--space-2)', flexWrap: 'wrap' }}
             onClick={e => e.stopPropagation()}>
             <button
               type="button"
               className="btn btn-outline btn-sm"
-              style={{ fontSize: 'var(--text-xs)', padding: '4px 10px', gap: 4 }}
+              style={{ fontSize: 'var(--text-xs)', padding: '4px 10px' }}
               onClick={() => { setShowActions(false); onEdit(txn); }}
             >
               ✏️ Edit
@@ -386,7 +406,15 @@ function TxnRow({ txn, onEdit, onDelete }) {
             <button
               type="button"
               className="btn btn-sm"
-              style={{ fontSize: 'var(--text-xs)', padding: '4px 10px', background: 'var(--color-danger-ghost)', color: 'var(--color-danger)', border: 'none', borderRadius: 'var(--radius-md)', cursor: 'pointer', gap: 4 }}
+              style={{ fontSize: 'var(--text-xs)', padding: '4px 10px', background: 'var(--color-primary-ghost)', color: 'var(--color-primary)', border: 'none', borderRadius: 'var(--radius-md)', cursor: 'pointer' }}
+              onClick={() => { setShowActions(false); onInvoice(txn); }}
+            >
+              🧾 Invoice
+            </button>
+            <button
+              type="button"
+              className="btn btn-sm"
+              style={{ fontSize: 'var(--text-xs)', padding: '4px 10px', background: 'var(--color-danger-ghost)', color: 'var(--color-danger)', border: 'none', borderRadius: 'var(--radius-md)', cursor: 'pointer' }}
               onClick={() => { setShowActions(false); onDelete(txn); }}
             >
               🗑️ Delete

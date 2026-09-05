@@ -37,17 +37,6 @@ const NAV_ITEMS = [
     ),
   },
   {
-    to: '/inventory',
-    labelKey: 'nav.inventory',
-    icon: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-        <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
-        <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
-        <line x1="12" x2="12" y1="22.08" y2="12"/>
-      </svg>
-    ),
-  },
-  {
     to: '/reports',
     labelKey: 'nav.reports',
     icon: (
@@ -56,6 +45,18 @@ const NAV_ITEMS = [
         <line x1="12" x2="12" y1="20" y2="4"/>
         <line x1="6"  x2="6"  y1="20" y2="14"/>
         <line x1="2"  x2="22" y1="20" y2="20"/>
+      </svg>
+    ),
+  },
+  {
+    to: '/chat',
+    labelKey: 'nav.chat',
+    icon: (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+        <circle cx="12" cy="10" r="1" fill="currentColor"/>
+        <circle cx="8" cy="10" r="1" fill="currentColor"/>
+        <circle cx="16" cy="10" r="1" fill="currentColor"/>
       </svg>
     ),
   },

@@ -9,8 +9,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.ico', 'apple-touch-icon.png'],
       manifest: {
-        name: 'DukanBook — Smart Business Ledger',
-        short_name: 'DukanBook',
+        name: 'Bookyzy — Smart Business Ledger',
+        short_name: 'Bookyzy',
         description: 'Smart digital khata for Indian shopkeepers. Track sales, parties, inventory — offline first.',
         theme_color: '#3d1fa3',
         background_color: '#f8f8fc',
@@ -21,6 +21,15 @@ export default defineConfig({
           { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' },
         ],
+        share_target: {
+          action: '/share-target',
+          method: 'GET',
+          params: {
+            title: 'title',
+            text:  'text',
+            url:   'url',
+          },
+        },
       },
       workbox: {
         // Cache all pages and assets for offline use
