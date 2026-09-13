@@ -112,9 +112,37 @@ export function AuthProvider({ children }) {
   }
 
   const isAuthenticated = !!token && !!user;
+  const role = user?.role || 'owner';
+  const staffId = user?.staff_id;
+  const activeStore = user?.store_id;
+
+  async function switchStore(storeId) {
+    try {
+      const res = await fetch(`${API_BASE}/api/auth/switch-store`, {
+        method:  'POST',
+        headers: {
+          'Content-Type':  'application/json',
+          'Authorization': `Bearer ${token}`,
+          'Bypass-Tunnel-Reminder': 'true'
+        },
+        body: JSON.stringify({ storeId }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        localStorage.setItem('khata_token', data.token);
+        localStorage.setItem('khata_user', JSON.stringify(data.user));
+        setToken(data.token);
+        setUser(data.user);
+        // Refresh page to reset state (safest way to clear local DB cache/state)
+        window.location.href = '/'; 
+      }
+    } catch (err) {
+      console.warn('Failed to switch store', err);
+    }
+  }
 
   return (
-    <AuthContext.Provider value={{ user, token, loading, isAuthenticated, requestOTP, verifyOTP, updateShop, logout }}>
+    <AuthContext.Provider value={{ user, token, loading, isAuthenticated, role, staffId, activeStore, requestOTP, verifyOTP, updateShop, logout, switchStore }}>
       {children}
     </AuthContext.Provider>
   );

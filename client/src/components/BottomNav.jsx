@@ -1,5 +1,6 @@
 import { NavLink } from 'react-router-dom';
 import { useI18n } from '../i18n/I18nContext';
+import { usePermission, PERMISSIONS } from '../hooks/usePermission';
 
 const NAV_ITEMS = [
   {
@@ -39,6 +40,7 @@ const NAV_ITEMS = [
   {
     to: '/reports',
     labelKey: 'nav.reports',
+    permission: PERMISSIONS.VIEW_FULL_PNL,
     icon: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
         <line x1="18" x2="18" y1="20" y2="10"/>
@@ -51,6 +53,7 @@ const NAV_ITEMS = [
   {
     to: '/chat',
     labelKey: 'nav.chat',
+    permission: PERMISSIONS.AI_CHAT,
     icon: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
         <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
@@ -64,9 +67,21 @@ const NAV_ITEMS = [
 
 export default function BottomNav() {
   const { t } = useI18n();
+  // We can't call usePermission in a loop, so we map the permissions first, but it's simpler
+  // to just check them all inside a component if they are static.
+  // Let's get the role and calculate allowed.
+  const canViewReports = usePermission(PERMISSIONS.VIEW_FULL_PNL);
+  const canChat = usePermission(PERMISSIONS.AI_CHAT);
+
+  const visibleItems = NAV_ITEMS.filter(item => {
+    if (item.permission === PERMISSIONS.VIEW_FULL_PNL) return canViewReports;
+    if (item.permission === PERMISSIONS.AI_CHAT) return canChat;
+    return true;
+  });
+
   return (
     <nav className="bottom-nav" role="navigation" aria-label="Main navigation">
-      {NAV_ITEMS.map(item => (
+      {visibleItems.map(item => (
         <NavLink
           key={item.to}
           to={item.to}

@@ -259,22 +259,22 @@ export default function ReportsPage({ refreshKey }) {
           <>
             {/* ── P&L Summary ──────────────────────────────── */}
             <div className="report-pnl-grid">
-              <div className="report-pnl-card success">
-                <div className="report-pnl-label">Total Sales</div>
-                <div className="report-pnl-value">{fmt(summary?.sales || 0)}</div>
-                <div className="report-pnl-sub">{summary?.txnCount || 0} transactions</div>
+              <div className="stat-card cash-tonal" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+                <div className="stat-label">Total Sales</div>
+                <div className="stat-value" style={{ fontSize: 'var(--text-2xl)' }}>{fmt(summary?.sales || 0)}</div>
+                <div style={{ fontSize: 'var(--text-xs)', opacity: 0.7, marginTop: 4 }}>{summary?.txnCount || 0} transactions</div>
               </div>
-              <div className="report-pnl-card warning">
-                <div className="report-pnl-label">Purchases</div>
-                <div className="report-pnl-value">{fmt(summary?.purchases || 0)}</div>
+              <div className="stat-card card-tonal" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+                <div className="stat-label">Purchases</div>
+                <div className="stat-value" style={{ fontSize: 'var(--text-2xl)' }}>{fmt(summary?.purchases || 0)}</div>
               </div>
-              <div className={`report-pnl-card ${(summary?.netProfit || 0) >= 0 ? 'profit' : 'loss'} span-2`}>
-                <div className="report-pnl-label">Net Profit</div>
-                <div className="report-pnl-value" style={{ fontSize: 'var(--text-3xl)' }}>
+              <div className={`stat-card ${(summary?.netProfit || 0) >= 0 ? 'cash-tonal' : 'danger-tonal'} span-2`} style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+                <div className="stat-label">Net Profit</div>
+                <div className="stat-value" style={{ fontSize: 'var(--text-3xl)' }}>
                   {(summary?.netProfit || 0) >= 0 ? '+' : ''}{fmt(summary?.netProfit || 0)}
                 </div>
                 {(summary?.pendingDues || 0) > 0 && (
-                  <div className="report-pnl-sub" style={{ color: 'hsl(38,90%,65%)' }}>
+                  <div style={{ fontSize: 'var(--text-xs)', opacity: 0.9, marginTop: 4, fontWeight: 'var(--fw-medium)' }}>
                     ⏳ {fmt(summary?.pendingDues || 0)} pending dues
                   </div>
                 )}

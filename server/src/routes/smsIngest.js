@@ -109,11 +109,11 @@ router.post('/', (req, res) => {
     : 'UPI Payment';
   const notes     = parsed.upiRef ? `Auto-ingested. UPI Ref: ${parsed.upiRef}` : 'Auto-ingested via SMS forwarder';
 
-  // Check for duplicate by UPI ref
+  // Check for duplicate by UPI ref — use anchored pattern to prevent substring false-positives
   if (parsed.upiRef) {
     const existing = db.prepare(
       `SELECT id FROM transactions WHERE notes LIKE ? LIMIT 1`
-    ).get(`%${parsed.upiRef}%`);
+    ).get(`%UPI Ref: ${parsed.upiRef}%`);
     if (existing) {
       return res.json({ status: 'duplicate', reason: `UPI Ref ${parsed.upiRef} already recorded` });
     }

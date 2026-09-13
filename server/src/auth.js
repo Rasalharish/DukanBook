@@ -1,5 +1,11 @@
 const jwt = require('jsonwebtoken');
 
+// ─── Startup guard: require JWT_SECRET in production ─────────────────────────
+if (process.env.NODE_ENV === 'production' && !process.env.JWT_SECRET) {
+  console.error('FATAL: JWT_SECRET environment variable must be set in production.');
+  process.exit(1);
+}
+
 const JWT_SECRET = process.env.JWT_SECRET || 'khata-dev-secret-change-in-prod';
 
 /**
@@ -7,6 +13,33 @@ const JWT_SECRET = process.env.JWT_SECRET || 'khata-dev-secret-change-in-prod';
  * { phone: { otp, expiresAt } }
  */
 const otpStore = new Map();
+
+/**
+ * OTP rate limiter — max 3 attempts per phone per 10 minutes.
+ * { phone: { count, windowStart } }
+ */
+const otpRateLimiter = new Map();
+const OTP_MAX_ATTEMPTS = 3;
+const OTP_WINDOW_MS    = 10 * 60 * 1000; // 10 minutes
+
+/**
+ * Returns true if the phone number is rate-limited (too many OTP requests).
+ * Increments the counter as a side effect.
+ */
+function isOtpRateLimited(phone) {
+  const now = Date.now();
+  const entry = otpRateLimiter.get(phone);
+
+  if (!entry || now - entry.windowStart > OTP_WINDOW_MS) {
+    // New window
+    otpRateLimiter.set(phone, { count: 1, windowStart: now });
+    return false;
+  }
+
+  entry.count += 1;
+  if (entry.count > OTP_MAX_ATTEMPTS) return true;
+  return false;
+}
 
 /**
  * Generate and store a mock OTP.
@@ -23,7 +56,10 @@ function generateOTP(phone) {
     expiresAt: Date.now() + 5 * 60 * 1000, // 5-minute expiry
   });
 
-  console.log(`[AUTH] OTP for ${phone}: ${otp}`);
+  // Only log OTP to console in non-production environments
+  if (process.env.NODE_ENV !== 'production') {
+    console.log(`[AUTH] OTP for ${phone}: ${otp}`);
+  }
   return otp;
 }
 
@@ -43,8 +79,8 @@ function verifyOTP(phone, otp) {
   return { valid: true };
 }
 
-function issueToken(userId, phone) {
-  return jwt.sign({ userId, phone }, JWT_SECRET, { expiresIn: '30d' });
+function issueToken(payload) {
+  return jwt.sign(payload, JWT_SECRET, { expiresIn: '30d' });
 }
 
 function verifyToken(token) {
@@ -69,4 +105,5 @@ function requireAuth(req, res, next) {
   next();
 }
 
-module.exports = { generateOTP, verifyOTP, issueToken, verifyToken, requireAuth };
+module.exports = { generateOTP, verifyOTP, issueToken, verifyToken, requireAuth, isOtpRateLimited };
+

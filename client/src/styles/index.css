@@ -1417,7 +1417,7 @@ a { color: inherit; text-decoration: none; }
 
 /* ─── Safe area insets ──────────────────────────────────────── */
 @supports (padding: max(0px)) {
-  .page-content { padding-bottom: max(calc(var(--nav-height) + var(--space-6)), calc(var(--nav-height) + env(safe-area-inset-bottom) + var(--space-4))); }
+  .page-content { padding-bottom: max(calc(var(--nav-height) + 100px), calc(var(--nav-height) + env(safe-area-inset-bottom) + 100px)); }
   @media (min-width: 1024px) {
     .page-content { padding-bottom: var(--space-8); }
   }

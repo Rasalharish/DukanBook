@@ -18,10 +18,14 @@ import ErrorBoundary from './components/ErrorBoundary';
 import { ThemeProvider } from './context/ThemeContext';
 import './styles/index.css';
 
+import PinLockScreen from './components/PinLockScreen';
+import { usePinLock } from './hooks/usePinLock';
+
 function AppShell() {
   const { isAuthenticated, loading, user } = useAuth();
   const [sheetOpen,  setSheetOpen]  = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
+  const { isLocked, unlock } = usePinLock();
 
   const handleSaved = useCallback(() => {
     setRefreshKey(k => k + 1);
@@ -57,6 +61,8 @@ function AppShell() {
 
   return (
     <div className="app-shell">
+      {isLocked && <PinLockScreen unlock={unlock} />}
+      
       <SidebarNav onAddEntry={openSheet} />
 
       <main className="main-content">

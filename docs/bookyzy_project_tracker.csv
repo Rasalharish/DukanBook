@@ -1,0 +1,48 @@
+Phase,Feature / Task,Category,Status,Notes
+0,Project Setup & Architecture,Setup,Completed,React + Vite frontend + Node.js + Express backend + SQLite database
+0,Data Schema Design,Setup,Completed,Tables: parties / transactions / payments / inventory_items / users / sync_queue
+0,OTP Phone Authentication,Auth,Completed,JWT-based login with phone OTP (Fast2SMS). Dev mode uses OTP 1234
+0,PWA Configuration,Mobile,Completed,Offline caching via Workbox. Installable on Android from browser
+0,i18n System (4 Languages),UI,Completed,English / Hindi / Tamil / Malayalam
+0,Design System & CSS Tokens,UI,Completed,Material 3 + Pinterest aesthetic. Dark and light theme support
+1,Add Entry Sheet,Core Ledger,Completed,Sale / Purchase toggle. Voice input. Party selector. Payment mode picker
+1,Ledger Page,Core Ledger,Completed,Date-grouped transaction list with filter tabs and running totals
+1,Parties Page,Core Ledger,Completed,Customer and Supplier tabs. Running balance. Transaction history per party
+1,Home Dashboard,Core Ledger,Completed,Live stats from IndexedDB. Recent 5 transactions. Today summary
+1,Offline Sync Engine,Core Ledger,Completed,All writes go to IndexedDB first. Syncs to server when online
+1,Voice Entry (Hindi + English),Core Ledger,Completed,Web Speech API hook. Supports hi-IN and en-IN
+2,UPI SMS Parser,OCR / UPI,Completed,Pure regex parser for Indian bank SMS. GPay / PhonePe / HDFC / SBI etc.
+2,Receipt OCR (Camera),OCR / UPI,Completed,Tesseract.js in-browser OCR. Drag and drop image. Checkbox review before import
+2,UPI Import Modal,OCR / UPI,Completed,Paste SMS from clipboard. Real-time preview. Pre-fills Add Entry sheet
+2,OCR Import Modal,OCR / UPI,Completed,3-step flow: Upload → Processing → Review. Bulk save to IndexedDB
+3,Reports Page,Reporting,Completed,P&L summary. Weekly trend chart. Top 5 items. Payment mode breakdown
+3,Inventory Page,Reporting,Completed,Stock list with low-stock alerts. Reorder threshold editor
+3,CSV Export,Reporting,Completed,Download filtered ledger as .csv. Opens in Excel or Google Sheets
+3,Tally Export,Reporting,Completed,Tally-compatible CSV format for CA import
+4,Inventory Reorder ML,ML,Completed,14-day rolling average. Days until empty. Urgency levels. Confidence score
+5,Credit Risk Scoring ML,ML,Completed,0-100 score per party. Payment rate / recency / frequency weighted. Arc gauge UI
+5.5,SMS Webhook Forwarder,Automation,Completed,Per-user ingest token. POST endpoint parses SMS and saves transaction automatically
+5.5,Web Share Target,Automation,Completed,PWA registered as Android Share Sheet target. Long-press GPay SMS → Share → Bookyzy
+5.5,Responsive 3-tier Layout,UI,Completed,Mobile / Tablet / Desktop breakpoints. Sidebar at 1024px+
+6,AI Chat Assistant,AI,Completed,In-app chat. Queries ledger in natural language. Answers in Hindi and English
+7,WhatsApp Integration (Mock),WhatsApp,Completed (Mock),Dues reminder via wa.me links. Daily summary and reminder mock endpoints on server
+7,WhatsApp Webhook Receiver,WhatsApp,Completed (Mock),Receives Meta API payload. Parses NLP transaction commands. Syncs to ledger
+7,WhatsApp Settings Modal,WhatsApp,Completed,Save wa_phone and wa_enabled to database via PUT /api/auth/profile
+8,Invoice Generator,Invoice,Completed,Multi-item builder. Edit and Preview tabs. GST toggle (5 / 12 / 18 / 28%)
+8,PDF Download,Invoice,Completed,Print via hidden iframe. No external library. Works on Android Chrome
+8,WhatsApp Invoice Share,Invoice,Completed,Pre-filled wa.me share message with invoice summary
+8,Rebrand to Bookyzy,Branding,Completed,All UI / i18n / server prompts / PWA config / Capacitor updated
+8,Dark Theme Fix,UI,Completed,Sidebar and bottom nav now use CSS variables instead of hardcoded white
+8,Emoji-to-SVG Cleanup,UI,Completed,All emojis replaced with professional inline SVGs across the app
+8,Capacitor Android Build,Mobile,Completed,App packaged as native Android via Capacitor. cap sync android successful
+8,GitHub Push + README,DevOps,Completed,All code pushed to github.com/Rasalharish/BOOKYZY with origin story README
+9,Multi-Store Support,Future,Not Started,Multiple shop profiles under one account
+9,Staff Roles & PIN Lock,Future,Not Started,Cashier / Manager / Owner roles. PIN-based quick lock
+9,Activity Log,Future,Not Started,Track which staff added or edited each entry
+10,Bank Statement Import,Future,Not Started,Upload PDF bank statement. Auto-parse HDFC / SBI / ICICI / Axis
+10,Smart Reconciliation,Future,Not Started,Match bank entries against ledger. Highlight missing transactions
+10,Recurring Entry Automation,Future,Not Started,Detect monthly patterns and auto-create entries
+10,Cash Flow Forecast,Future,Not Started,Predict next 30-day cash position from historical data
+-,WhatsApp Live API,Future,Not Started,Needs Meta Developer account and WhatsApp Business API token to go live
+-,Play Store Release,Future,Not Started,Android APK ready. Needs signing and Play Console setup
+-,Landing Page,Future,Not Started,Public-facing product page for Bookyzy

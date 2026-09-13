@@ -3,7 +3,7 @@ const https   = require('https');
 const { v4: uuidv4 } = require('uuid');
 const crypto  = require('crypto');
 const db = require('../db');
-const { generateOTP, verifyOTP, issueToken } = require('../auth');
+const { generateOTP, verifyOTP, issueToken, isOtpRateLimited } = require('../auth');
 
 const router = express.Router();
 
@@ -71,6 +71,11 @@ router.post('/request-otp', async (req, res) => {
     return res.status(400).json({ error: 'Invalid phone number' });
   }
 
+  // Rate limit: max 3 OTP requests per phone per 10 minutes
+  if (isOtpRateLimited(phone)) {
+    return res.status(429).json({ error: 'Too many OTP requests. Please wait 10 minutes before trying again.' });
+  }
+
   const otp = generateOTP(phone);
 
   try {
@@ -107,16 +112,48 @@ router.post('/verify-otp', (req, res) => {
   if (!user) {
     const id           = uuidv4();
     const ingestToken  = crypto.randomBytes(20).toString('hex');
-    db.prepare('INSERT INTO users (id, phone, ingest_token) VALUES (?, ?, ?)').run(id, phone, ingestToken);
+    
+    db.transaction(() => {
+      db.prepare('INSERT INTO users (id, phone, ingest_token) VALUES (?, ?, ?)').run(id, phone, ingestToken);
+      
+      // Auto-bootstrap org, store, staff
+      const orgId = uuidv4();
+      const storeId = uuidv4();
+      const staffId = uuidv4();
+      db.prepare(`INSERT INTO organizations (id, name, owner_id) VALUES (?, ?, ?)`).run(orgId, 'My Organization', id);
+      db.prepare(`INSERT INTO stores (id, org_id, name, phone) VALUES (?, ?, ?, ?)`).run(storeId, orgId, 'Main Store', phone);
+      db.prepare(`INSERT INTO staff (id, store_id, user_id, name, phone, role) VALUES (?, ?, ?, ?, ?, ?)`).run(staffId, storeId, id, 'Owner', phone, 'owner');
+    })();
+    
     user = db.prepare('SELECT * FROM users WHERE id = ?').get(id);
   } else if (!user.ingest_token) {
-    // Backfill token for existing users on first login
+    // Backfill token for existing users
     const ingestToken = crypto.randomBytes(20).toString('hex');
     db.prepare('UPDATE users SET ingest_token = ? WHERE id = ?').run(ingestToken, user.id);
     user = db.prepare('SELECT * FROM users WHERE id = ?').get(user.id);
   }
 
-  const token = issueToken(user.id, user.phone);
+  // Find primary staff record
+  const staff = db.prepare('SELECT * FROM staff WHERE user_id = ? AND is_active = 1 ORDER BY role = "owner" DESC LIMIT 1').get(user.id);
+  if (!staff) {
+    return res.status(403).json({ error: 'User has no active staff roles' });
+  }
+
+  const store = db.prepare('SELECT org_id FROM stores WHERE id = ?').get(staff.store_id);
+
+  const payload = {
+    userId: user.id,
+    phone: user.phone,
+    staffId: staff.id,
+    storeId: staff.store_id,
+    orgId: store.org_id,
+    role: staff.role
+  };
+
+  const token = issueToken(payload);
+  
+  db.prepare('UPDATE staff SET last_login = ? WHERE id = ?').run(new Date().toISOString(), staff.id);
+
   res.json({
     token,
     user: {
@@ -124,6 +161,9 @@ router.post('/verify-otp', (req, res) => {
       phone:        user.phone,
       shop_name:    user.shop_name,
       ingest_token: user.ingest_token,
+      staff_id:     staff.id,
+      store_id:     staff.store_id,
+      role:         staff.role,
     },
   });
 });
@@ -141,6 +181,49 @@ router.put('/profile', requireAuth, (req, res) => {
   const { wa_phone, wa_enabled } = req.body;
   db.prepare('UPDATE users SET wa_phone = ?, wa_enabled = ? WHERE id = ?').run(wa_phone, wa_enabled, req.user.userId);
   res.json({ success: true });
+});
+
+// POST /api/auth/switch-store
+router.post('/switch-store', requireAuth, (req, res) => {
+  const { storeId } = req.body;
+  
+  // Verify the user is a staff member of this store and active
+  const staff = db.prepare('SELECT * FROM staff WHERE user_id = ? AND store_id = ? AND is_active = 1').get(req.user.userId, storeId);
+  if (!staff) {
+    return res.status(403).json({ error: 'Access denied to this store' });
+  }
+
+  const store = db.prepare('SELECT org_id FROM stores WHERE id = ?').get(storeId);
+  
+  const payload = {
+    userId: req.user.userId,
+    phone: req.user.phone,
+    staffId: staff.id,
+    storeId: staff.store_id,
+    orgId: store.org_id,
+    role: staff.role
+  };
+
+  const token = issueToken(payload);
+  
+  // Update last login
+  db.prepare('UPDATE staff SET last_login = ? WHERE id = ?').run(new Date().toISOString(), staff.id);
+
+  // Fetch full user record to return (for frontend state)
+  const user = db.prepare('SELECT * FROM users WHERE id = ?').get(req.user.userId);
+
+  res.json({
+    token,
+    user: {
+      id:           user.id,
+      phone:        user.phone,
+      shop_name:    user.shop_name,
+      ingest_token: user.ingest_token,
+      staff_id:     staff.id,
+      store_id:     staff.store_id,
+      role:         staff.role,
+    },
+  });
 });
 
 module.exports = router;

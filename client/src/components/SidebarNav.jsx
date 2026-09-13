@@ -6,6 +6,7 @@ import { useTheme } from '../context/ThemeContext';
 import SmsIngestSetupModal from './SmsIngestSetupModal';
 import WhatsAppSettingsModal from './WhatsAppSettingsModal';
 import InvoiceModal from './InvoiceModal';
+import { usePermission, PERMISSIONS } from '../hooks/usePermission';
 
 const NAV_ITEMS = [
   {
@@ -88,6 +89,10 @@ export default function SidebarNav({ onAddEntry }) {
   const [showWaSetup,   setShowWaSetup]   = useState(false);
   const [showInvoice,   setShowInvoice]   = useState(false);
 
+  const canManageStores = usePermission(PERMISSIONS.MANAGE_STORES);
+  const canManageStaff = usePermission(PERMISSIONS.MANAGE_STAFF);
+  const canViewLogs = usePermission(PERMISSIONS.VIEW_AUDIT_LOGS);
+
   return (
     <>
     <aside className="sidebar-nav">
@@ -129,7 +134,48 @@ export default function SidebarNav({ onAddEntry }) {
 
       <div className="sidebar-spacer" />
 
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 'var(--space-6)', padding: '0 var(--space-2)' }}>
+      {/* Management Section (Role-Gated) */}
+      {(canManageStores || canManageStaff || canViewLogs) && (
+        <>
+          <div className="sidebar-section-label" style={{ marginTop: 'var(--space-4)' }}>Management</div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 4, marginBottom: 'var(--space-2)' }}>
+            {canManageStores && (
+              <NavLink to="/stores" className={({ isActive }) => `sidebar-item ${isActive ? 'active' : ''}`}>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                  <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                  <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                </svg>
+                Stores
+              </NavLink>
+            )}
+            {canManageStaff && (
+              <NavLink to="/staff" className={({ isActive }) => `sidebar-item ${isActive ? 'active' : ''}`}>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="9" cy="7" r="4"></circle>
+                  <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                  <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                </svg>
+                Staff
+              </NavLink>
+            )}
+            {canViewLogs && (
+              <NavLink to="/audit-logs" className={({ isActive }) => `sidebar-item ${isActive ? 'active' : ''}`}>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                  <polyline points="14 2 14 8 20 8"></polyline>
+                  <line x1="16" x2="8" y1="13" y2="13"></line>
+                  <line x1="16" x2="8" y1="17" y2="17"></line>
+                  <polyline points="10 9 9 9 8 9"></polyline>
+                </svg>
+                Audit Logs
+              </NavLink>
+            )}
+          </div>
+        </>
+      )}
+
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 'var(--space-2)', padding: '0 var(--space-2)' }}>
         <div className="sidebar-section-label" style={{ margin: 0, padding: 0 }}>Settings</div>
         {/* Theme Toggle Button */}
         <button
@@ -158,11 +204,27 @@ export default function SidebarNav({ onAddEntry }) {
         </button>
       </div>
       
-      <div className="lang-switcher" style={{ margin: 'var(--space-2) 0 var(--space-4) var(--space-2)' }}>
-        <button className={`lang-btn ${lang === 'en' ? 'active' : ''}`} onClick={() => switchLang('en')}>EN</button>
-        <button className={`lang-btn ${lang === 'hi' ? 'active' : ''}`} onClick={() => switchLang('hi')}>हि</button>
-        <button className={`lang-btn ${lang === 'ta' ? 'active' : ''}`} onClick={() => switchLang('ta')}>த</button>
-        <button className={`lang-btn ${lang === 'ml' ? 'active' : ''}`} onClick={() => switchLang('ml')}>മല</button>
+      <div style={{ padding: '0 var(--space-2)', marginBottom: 'var(--space-4)' }}>
+        <select 
+          value={lang} 
+          onChange={(e) => switchLang(e.target.value)}
+          style={{
+            width: '100%',
+            padding: '8px 12px',
+            borderRadius: 'var(--radius-md)',
+            background: 'var(--color-bg-muted)',
+            border: '1px solid var(--color-border)',
+            color: 'var(--color-text)',
+            fontSize: 'var(--text-sm)',
+            fontFamily: 'inherit',
+            cursor: 'pointer'
+          }}
+        >
+          <option value="en">English</option>
+          <option value="hi">हिंदी (Hindi)</option>
+          <option value="ta">தமிழ் (Tamil)</option>
+          <option value="ml">മലയാളം (Malayalam)</option>
+        </select>
       </div>
 
       {/* Invoice Generator */}

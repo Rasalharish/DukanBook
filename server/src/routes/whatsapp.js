@@ -48,8 +48,13 @@ router.post('/webhook', (req, res) => {
 
       console.log(`💬 Message from ${from}: ${text}`);
 
-      // Lookup user by wa_phone or phone
-      const user = db.prepare(`SELECT * FROM users WHERE wa_phone = ? OR phone = ?`).get(from, from) || db.prepare(`SELECT * FROM users LIMIT 1`).get();
+      // Lookup user by wa_phone or phone — NO fallback to first user
+      const user = db.prepare(`SELECT * FROM users WHERE wa_phone = ? OR phone = ?`).get(from, from);
+
+      if (!user) {
+        console.warn(`[WA Webhook] Unrecognised sender: ${from} — ignoring message`);
+        return res.sendStatus(200);
+      }
 
       if (user && text) {
         // MOCK NLP Parsing: "Sold 2 milk for 100"

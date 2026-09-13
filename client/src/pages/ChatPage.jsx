@@ -11,8 +11,9 @@
  *   - Typing indicator animation
  */
 
-import { useState, useRef, useEffect, useCallback } from 'react';
+import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import { useAuth } from '../context/AuthContext';
+import { useI18n } from '../i18n/I18nContext';
 import { useVoice } from '../hooks/useVoice';
 import { runLocalQuery, runLLMQuery, gatherShopContext } from '../utils/aiEngine';
 
@@ -81,11 +82,20 @@ function TypingIndicator() {
 // ─── Main chat page ───────────────────────────────────────────────────────────
 export default function ChatPage() {
   const { token } = useAuth();
+  const { lang } = useI18n();
+  
+  const welcomeText = useMemo(() => {
+    if (lang === 'ml') return '🙏 നമസ്കാരം! ഞാൻ Bookyzy AI ആണ്.\n\nനിങ്ങളുടെ ഷോപ്പിനെക്കുറിച്ച് എന്നോട് എന്തും ചോദിക്കാം!';
+    if (lang === 'ta') return '🙏 வணக்கம்! நான் Bookyzy AI.\n\nஉங்கள் கடையைப் பற்றி என்னிடம் எதுவும் கேட்கலாம்!';
+    if (lang === 'hi') return '🙏 नमस्ते! मैं Bookyzy AI हूँ.\n\nआप अपनी शॉप के बारे में कुछ भी पूछ सकते हैं!';
+    return '🙏 Hello! I am Bookyzy AI.\n\nAsk me anything about your shop!';
+  }, [lang]);
+
   const [messages, setMessages] = useState([
     {
       id:   'welcome',
       role: 'ai',
-      text: '🙏 Namaste! Main Bookyzy AI hoon.\n\nAap apni shop ke baare mein kuch bhi puchh sakte ho — Hindi ya English mein!\n\n_Ask me anything about your shop — in Hindi or English!_',
+      text: welcomeText,
       time: new Date(),
     },
   ]);
@@ -122,12 +132,15 @@ export default function ChatPage() {
     const userMsg = { id: Date.now().toString(), role: 'user', text: query, time: new Date() };
     setMessages(prev => [...prev, userMsg]);
 
-    // 1. Try local engine first (offline, instant)
-    let result = await runLocalQuery(query);
+    // 1. Try local engine first (only for en/hi, others go straight to LLM for translation)
+    let result = null;
+    if (lang === 'en' || lang === 'hi') {
+      result = await runLocalQuery(query);
+    }
 
     // 2. Fallback to LLM if local didn't match
     if (!result) {
-      result = await runLLMQuery(query, token, context);
+      result = await runLLMQuery(query, token, context, lang);
     }
 
     // 3. If both fail
@@ -181,7 +194,7 @@ export default function ChatPage() {
             <div style={S.headerTitle}>Bookyzy AI</div>
             <div style={S.headerSub}>
               <span style={S.onlineDot} />
-              {loading ? 'Thinking...' : 'Ready · Hindi & English'}
+              {loading ? 'Thinking...' : `Ready · ${lang.toUpperCase()}`}
             </div>
           </div>
         </div>

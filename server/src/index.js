@@ -6,6 +6,10 @@ const cors = require('cors');
 require('./db');
 
 const authRoutes        = require('./routes/auth');
+const storesRoutes      = require('./routes/stores');
+const staffRoutes       = require('./routes/staff');
+const auditLogsRoutes   = require('./routes/auditLogs');
+const bankImportsRoutes = require('./routes/bankImports');
 const partiesRoutes     = require('./routes/parties');
 const transactionsRoutes = require('./routes/transactions');
 const inventoryRoutes   = require('./routes/inventory');
@@ -18,11 +22,16 @@ const app = express();
 const PORT = process.env.PORT || 3001;
 
 // ─── Middleware ───────────────────────────────────────────────────────────────
-app.use(cors({ origin: 'http://localhost:5173', credentials: true }));
+const allowedOrigin = process.env.CLIENT_ORIGIN || 'http://localhost:5173';
+app.use(cors({ origin: allowedOrigin, credentials: true }));
 app.use(express.json({ limit: '5mb' }));
 
 // ─── Routes ──────────────────────────────────────────────────────────────────
 app.use('/api/auth',         authRoutes);
+app.use('/api/stores',       storesRoutes);
+app.use('/api/stores/:storeId/staff', staffRoutes);
+app.use('/api/stores/:storeId/audit', auditLogsRoutes);
+app.use('/api/stores/:storeId/bank-imports', bankImportsRoutes);
 app.use('/api/parties',      partiesRoutes);
 app.use('/api/transactions', transactionsRoutes);
 app.use('/api/inventory',    inventoryRoutes);

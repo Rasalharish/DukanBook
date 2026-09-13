@@ -5,15 +5,33 @@
  */
 import { db, generateId, enqueueSync } from './schema';
 
+// ─── Utility to get current user info ────────────────────────
+function getSessionInfo() {
+  try {
+    const userStr = localStorage.getItem('khata_user');
+    if (!userStr) return { store_id: 'offline', staff_id: 'offline' };
+    const user = JSON.parse(userStr);
+    return {
+      store_id: user.store_id || 'offline',
+      staff_id: user.staff_id || 'offline',
+    };
+  } catch {
+    return { store_id: 'offline', staff_id: 'offline' };
+  }
+}
+
 // ─── Transactions ─────────────────────────────────────────────
 
 export async function addTransaction({ item_name, quantity, unit_price, date, type, party_id, notes, payment }) {
   const id    = generateId();
   const total = parseFloat((quantity * unit_price).toFixed(2));
   const now   = new Date().toISOString();
+  const { store_id, staff_id } = getSessionInfo();
 
   const txn = {
     id,
+    store_id,
+    created_by: staff_id,
     item_name: item_name.trim(),
     quantity:  parseFloat(quantity),
     unit_price: parseFloat(unit_price),
@@ -30,6 +48,8 @@ export async function addTransaction({ item_name, quantity, unit_price, date, ty
   // Payment record
   const pmt = payment ? {
     id:             generateId(),
+    store_id,
+    created_by:     staff_id,
     transaction_id: id,
     mode:           payment.mode,
     status:         payment.status || 'paid',
@@ -52,14 +72,16 @@ export async function addTransaction({ item_name, quantity, unit_price, date, ty
     const existing = await db.inventory_items.where('item_name').equals(item_name.trim()).first();
     const stockDelta = type === 'purchase' ? parseFloat(quantity) : -parseFloat(quantity);
     if (existing) {
+      const newStock = Math.max(0, (existing.current_stock || 0) + stockDelta);
       await db.inventory_items.update(existing.id, {
-        current_stock: Math.max(0, (existing.current_stock || 0) + stockDelta),
+        current_stock: newStock,
         last_updated: now,
       });
-      await enqueueSync('inventory_items', existing.id, 'update', { ...existing, current_stock: existing.current_stock + stockDelta });
+      // FIX 7: Enqueue the ACTUAL new stock value, not the pre-update stale value
+      await enqueueSync('inventory_items', existing.id, 'update', { ...existing, current_stock: newStock, last_updated: now });
     } else {
       const invId = generateId();
-      const inv = { id: invId, item_name: item_name.trim(), current_stock: Math.max(0, stockDelta), reorder_threshold: 0, last_updated: now, synced_at: null };
+      const inv = { id: invId, store_id, item_name: item_name.trim(), current_stock: Math.max(0, stockDelta), reorder_threshold: 0, last_updated: now, synced_at: null };
       await db.inventory_items.add(inv);
       await enqueueSync('inventory_items', invId, 'create', inv);
     }
@@ -121,7 +143,9 @@ export async function getTodaySummary() {
 export async function addParty({ name, type, contact_info }) {
   const id  = generateId();
   const now = new Date().toISOString();
-  const party = { id, name: name.trim(), type, running_balance: 0, contact_info: contact_info || null, created_at: now, updated_at: now, synced_at: null };
+  const { store_id } = getSessionInfo();
+  
+  const party = { id, store_id, name: name.trim(), type, running_balance: 0, contact_info: contact_info || null, created_at: now, updated_at: now, synced_at: null };
   await db.parties.add(party);
   await enqueueSync('parties', id, 'create', party);
   return party;

@@ -277,15 +277,19 @@ export async function runLocalQuery(query) {
 }
 
 // ─── Server LLM fallback ───────────────────────────────────────────────────────
-export async function runLLMQuery(query, token, shopContext) {
+export async function runLLMQuery(query, token, shopContext, lang = 'en') {
   try {
+    const langNames = { en: 'English', hi: 'Hindi', ta: 'Tamil', ml: 'Malayalam' };
+    const targetLang = langNames[lang] || 'English';
+    const enhancedQuery = `${query}\n\n[SYSTEM INSTRUCTION: You MUST reply exclusively in ${targetLang}.]`;
+
     const res = await fetch('/api/chat', {
       method:  'POST',
       headers: {
         'Content-Type':  'application/json',
         'Authorization': `Bearer ${token}`,
       },
-      body: JSON.stringify({ message: query, context: shopContext }),
+      body: JSON.stringify({ message: enhancedQuery, context: shopContext }),
       signal: AbortSignal.timeout(10000),
     });
     if (!res.ok) throw new Error('Server error');

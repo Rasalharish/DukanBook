@@ -12,15 +12,33 @@ export class KhataDatabase extends Dexie {
   constructor() {
     super('KhataDB');
 
+    // Version 1 is kept for upgrade path
     this.version(1).stores({
-      // Primary key + indexed fields listed here
       parties:          'id, name, type, running_balance, created_at',
       transactions:     'id, date, type, party_id, item_name, created_at',
       payments:         'id, transaction_id, mode, status, created_at',
       inventory_items:  'id, &item_name, current_stock, last_updated',
       sync_queue:       '++id, table_name, record_id, operation, created_at',
-      // Local-only: stores the logged-in user
       user_session:     'id',
+    });
+
+    // Version 2: Phase 9 and Phase 10 schema
+    this.version(2).stores({
+      // Existing tables (add store_id index, created_by)
+      parties:          'id, name, type, running_balance, created_at, store_id',
+      transactions:     'id, date, type, party_id, item_name, created_at, store_id, created_by',
+      payments:         'id, transaction_id, mode, status, created_at, store_id',
+      inventory_items:  'id, &item_name, current_stock, last_updated, store_id',
+      sync_queue:       '++id, table_name, record_id, operation, created_at',
+      user_session:     'id',
+      // New tables (local cache only — ground truth is server)
+      stores:           'id, org_id, name',
+      staff:            'id, store_id, role, is_active',
+      audit_logs:       '++id, store_id, actor_id, entity, created_at',
+      // Phase 10: Bank Statement Import
+      bank_imports:     'id, store_id, status, created_at',
+      bank_transactions:'id, import_id, store_id, txn_date, match_status, direction',
+      recurring_patterns:'id, store_id, label'
     });
   }
 }

@@ -1,6 +1,6 @@
 # Bookyzy
 
-A digital khata book for small shop owners in India.
+An offline-first digital business ledger and multi-store management application for small businesses.
 
 ---
 
@@ -22,25 +22,36 @@ That is what Bookyzy is.
 
 ## What Bookyzy Does
 
-At its core, Bookyzy is a digital replacement for that register on the counter.
+At its core, Bookyzy is a digital replacement for that register on the counter. It tracks who owes you money and how much, and shows you your day at a glance — total sales, total purchases, how much came in by cash, UPI, or card.
 
-You open the app, tap once, and record a sale or a purchase. It tracks who owes you money and how much. It shows you your day at a glance — total sales, total purchases, how much came in by cash, UPI, or card.
+### Current Features (Phase 0-9)
 
-But it goes further than a notebook ever could:
+* **Offline-First Ledger** — Everything is saved locally on your device via Dexie (IndexedDB). The app works fully offline and syncs securely when the network returns.
+* **Authentication** — Phone login with OTP validation via Fast2SMS.
+* **Multi-Store Architecture** — A single owner account can seamlessly switch between and manage multiple business branches or locations.
+* **Staff Management & RBAC** — Add employees with specific roles (Owner, Manager, Cashier). Role-Based Access Control restricts features like reporting or editing entries for lower-tier roles.
+* **PIN Lock** — Device-local PIN lock with PBKDF2 hashing, automatic inactivity locking, and brute-force protection to secure the app from prying eyes.
+* **Audit Logging** — Immutable tracking of critical actions (creates, updates, deletes, staff changes) scoped to the active store and the acting staff member.
+* **Auto SMS Entry** — Integrates with SMS Forwarder apps to read incoming bank texts (e.g., "Rs. 500 credited") and stage them directly into the ledger.
+* **Invoice Generator** — Create proper PDF invoices instantly and share them directly with customers.
+* **WhatsApp Integration** — Directly open WhatsApp conversations with customers to send reminders or invoices.
+* **Bill Scanner (OCR)** — Uses Tesseract.js to read printed purchase receipts and automatically populate the ledger.
+* **Voice Entry** — Uses the Web Speech API to convert spoken text into a ledger entry (e.g., "Sold 2 milk for 50").
+* **Inventory & Analytics** — Track item stock, view top-selling items, and manage reorder thresholds.
+* **Credit Scoring** — Predicts customer repayment likelihood based on historical payment patterns and delays.
+* **Tally Export** — Generate and export reports in Tally-oriented CSV format for easy accounting.
+* **Multilingual Support** — Available in English, Hindi, Tamil, and Malayalam.
 
-**Auto SMS Entry** — When a customer pays you via UPI and your bank sends you that "Rs. 500 credited" text, Bookyzy reads it automatically and adds it to your ledger. No typing needed.
+---
 
-**Invoice Generator** — Create a proper PDF invoice in seconds and share it directly on WhatsApp. Your customer gets a clean bill, you have a record.
+## Phase 10 — Future Scope
 
-**Bill Scanner** — Point your camera at a purchase receipt and the app reads it. The items and amounts are pulled into your ledger automatically.
+The following features are designed but deliberately marked as future scope for Phase 10:
 
-**Voice Entry** — Hands full? Just say what happened and it records it.
-
-**GST Reports** — Generate clean reports for any date range, export them for your accountant, or file them yourself.
-
-**Works Offline** — Everything is saved locally on your device first. The app works with zero internet connection. It syncs to the server when you are back online.
-
-**Available in 4 Languages** — English, Hindi, Tamil, and Malayalam.
+* **Bank Statement Import**
+* **Smart Reconciliation**
+* **Recurring Transaction Detection**
+* **Cash-Flow Forecasting**
 
 ---
 
@@ -54,26 +65,16 @@ The difference is in the automations. You should not have to manually type every
 
 We also made the conscious choice to not lock you into a subscription to use basic features. The app is a PWA, which means it installs directly on any Android phone from the browser — no Play Store approval needed, no update delays.
 
-It is also being packaged as a native Android app via Capacitor, which gives it full offline capability and a proper home screen experience.
-
 ---
 
 ## Tech Stack
 
-- **Frontend** — React + Vite (PWA + Capacitor for Android)
+- **Frontend** — React + Vite + Tailwind (PWA setup)
 - **Local Database** — Dexie (IndexedDB), works fully offline
 - **Backend** — Node.js + Express + SQLite (via better-sqlite3)
-- **Auth** — OTP-based phone login via Fast2SMS
-- **AI Features** — Tesseract.js for OCR bill scanning, Web Speech API for voice
-- **SMS Webhook** — Per-user token endpoint for SMS Forwarder integration
-
----
-
-## Status
-
-The app is currently in active development. Core ledger, parties, inventory, reports, invoice generation, and SMS auto-entry are all functional.
-
-WhatsApp Business API integration is the next milestone, followed by the Play Store release.
+- **Auth** — OTP-based phone login (Fast2SMS) with JWT tenant isolation
+- **AI Features** — Tesseract.js (OCR), Web Speech API (Voice), local heuristics for ML scoring
+- **Security** — Web Crypto API (PBKDF2) for PIN hashing
 
 ---
 
@@ -83,7 +84,7 @@ WhatsApp Business API integration is the next milestone, followed by the Play St
 # Backend
 cd server
 npm install
-npm start
+npm run dev
 
 # Frontend
 cd client

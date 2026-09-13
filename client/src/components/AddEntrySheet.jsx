@@ -41,9 +41,12 @@ const MODE_ICONS = {
  * Bottom sheet for creating a transaction entry.
  * Accepts optional `prefill` prop for pre-populating from UPI/OCR import.
  */
+import { usePermission, PERMISSIONS } from '../hooks/usePermission';
+
 export default function AddEntrySheet({ open, onClose, onSaved, prefill }) {
   const { t, lang } = useI18n();
   const toast = useToast();
+  const canCreatePurchase = usePermission(PERMISSIONS.CREATE_PURCHASE);
 
   // Form state
   const [type,      setType]      = useState('sale');
@@ -56,6 +59,7 @@ export default function AddEntrySheet({ open, onClose, onSaved, prefill }) {
   const [parties,   setParties]   = useState([]);
   const [showPartyInput, setShowPartyInput] = useState(false);
   const [newPartyName, setNewPartyName]     = useState('');
+  const [showAdvanced, setShowAdvanced]     = useState(false);
   const [saving,    setSaving]    = useState(false);
   const [errors,    setErrors]    = useState({});
 
@@ -298,31 +302,52 @@ export default function AddEntrySheet({ open, onClose, onSaved, prefill }) {
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
             </svg>
-            {t('transaction.sale')} (बिक्री)
+            Money In (Sale)
           </button>
-          <button
-            id="type-purchase-btn"
-            type="button"
-            className={`type-btn ${type === 'purchase' ? 'active purchase' : ''}`}
-            onClick={() => setType('purchase')}
-          >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="m16 3 4 4-4 4M20 7H4M8 21l-4-4 4-4M4 17h16"/>
-            </svg>
-            {t('transaction.purchase')} (खरीद)
-          </button>
+          
+          {canCreatePurchase && (
+            <button
+              id="type-purchase-btn"
+              type="button"
+              className={`type-btn ${type === 'purchase' ? 'active purchase' : ''}`}
+              onClick={() => setType('purchase')}
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="m16 3 4 4-4 4M20 7H4M8 21l-4-4 4-4M4 17h16"/>
+              </svg>
+              Money Out (Expense)
+            </button>
+          )}
         </div>
 
-        {/* ── Item Name + Voice ────────────── */}
+        {/* ── Total Amount (Big Input) ────────────── */}
+        <div className="form-group mb-4" style={{ textAlign: 'center' }}>
+          <label className="form-label" style={{ fontSize: 'var(--text-lg)' }}>Amount (₹)</label>
+          <input
+            id="price-input"
+            type="number"
+            inputMode="decimal"
+            className={`form-input form-input-xl ${errors.price ? 'error' : ''}`}
+            value={price}
+            onChange={e => { setPrice(e.target.value); setErrors(er => ({...er, price: ''})); }}
+            min="0"
+            step="0.01"
+            placeholder="0"
+            style={{ fontSize: '40px', textAlign: 'center', height: '72px', fontWeight: 'bold' }}
+          />
+          {errors.price && <span className="form-error">⚠ {errors.price}</span>}
+        </div>
+
+        {/* ── Item / Notes ────────────── */}
         <div className="form-group mb-4">
-          <label className="form-label">{t('transaction.item_name')}</label>
+          <label className="form-label">Notes / Item Name</label>
           <div style={{ display: 'flex', gap: 'var(--space-3)', alignItems: 'flex-start' }}>
             <input
               id="item-name-input"
               ref={itemInputRef}
               type="text"
               className={`form-input form-input-lg ${errors.itemName ? 'error' : ''}`}
-              placeholder="e.g. Chini, Sugar, Oil…"
+              placeholder="e.g. Sugar, Transport..."
               value={itemName}
               onChange={e => { setItemName(e.target.value); setErrors(er => ({...er, itemName: ''})); }}
               style={{ flex: 1 }}
@@ -344,106 +369,11 @@ export default function AddEntrySheet({ open, onClose, onSaved, prefill }) {
               </button>
             )}
           </div>
-          {listening && (
-            <div style={{ fontSize: 'var(--text-sm)', color: 'var(--color-danger)', marginTop: 'var(--space-2)', display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
-              <span style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--color-danger)', display: 'inline-block', animation: 'pulse-dot 0.8s ease-in-out infinite' }} />
-              {t('transaction.listening')}
-            </div>
-          )}
           {errors.itemName && <span className="form-error">⚠ {errors.itemName}</span>}
         </div>
 
-        {/* ── Qty + Price ──────────────────── */}
-        <div className="grid-2 mb-4">
-          <div className="form-group">
-            <label className="form-label">{t('transaction.quantity')}</label>
-            <input
-              id="qty-input"
-              type="number"
-              inputMode="decimal"
-              className={`form-input form-input-lg ${errors.qty ? 'error' : ''}`}
-              value={qty}
-              onChange={e => { setQty(e.target.value); setErrors(er => ({...er, qty: ''})); }}
-              min="0.01"
-              step="0.01"
-              placeholder="1"
-            />
-            {errors.qty && <span className="form-error">⚠ {errors.qty}</span>}
-          </div>
-          <div className="form-group">
-            <label className="form-label">{t('transaction.price')} (₹)</label>
-            <input
-              id="price-input"
-              type="number"
-              inputMode="decimal"
-              className={`form-input form-input-lg ${errors.price ? 'error' : ''}`}
-              value={price}
-              onChange={e => { setPrice(e.target.value); setErrors(er => ({...er, price: ''})); }}
-              min="0"
-              step="0.01"
-              placeholder="0"
-            />
-            {errors.price && <span className="form-error">⚠ {errors.price}</span>}
-          </div>
-        </div>
-
-        {/* ── Total Display ─────────────────── */}
-        {total > 0 && (
-          <div style={{
-            background: type === 'sale' ? 'var(--color-success-ghost)' : 'var(--color-warning-ghost)',
-            borderRadius: 'var(--radius-md)',
-            padding: 'var(--space-3) var(--space-4)',
-            marginBottom: 'var(--space-4)',
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-          }}>
-            <span style={{ fontSize: 'var(--text-sm)', fontWeight: 'var(--fw-semibold)', color: 'var(--color-text-secondary)' }}>
-              {t('transaction.total')}
-            </span>
-            <span style={{ fontSize: 'var(--text-2xl)', fontWeight: 'var(--fw-extrabold)', color: type === 'sale' ? 'var(--color-success)' : 'var(--color-warning)' }}>
-              ₹{total.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
-            </span>
-          </div>
-        )}
-
-        {/* ── Payment Mode ─────────────────── */}
-        <div className="form-group mb-4">
-          <label className="form-label">{t('transaction.payment_mode')}</label>
-          <div className="payment-mode-group">
-            {MODES.map(m => (
-              <button
-                key={m}
-                id={`mode-${m}-btn`}
-                type="button"
-                className={`payment-mode-btn ${mode === m ? `active ${m}` : ''}`}
-                onClick={() => setMode(m)}
-              >
-                {MODE_ICONS[m]}
-                {t(`home.${m}`)}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* ── Paid / Pending ───────────────── */}
-        <div className="type-toggle mb-4" style={{ borderRadius: 'var(--radius-md)' }}>
-          {STATUSES.map(s => (
-            <button
-              key={s}
-              id={`status-${s}-btn`}
-              type="button"
-              className={`type-btn ${status === s ? (s === 'paid' ? 'active sale' : 'active purchase') : ''}`}
-              onClick={() => setStatus(s)}
-            >
-              {s === 'paid' ? '✓ ' : '⏳ '}
-              {t(`transaction.${s}`)}
-            </button>
-          ))}
-        </div>
-
         {/* ── Party (Customer / Supplier) ──── */}
-        <div className="form-group mb-6">
+        <div className="form-group mb-2">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--space-2)' }}>
             <label className="form-label">{t('transaction.party')} (optional)</label>
             <button
@@ -461,10 +391,9 @@ export default function AddEntrySheet({ open, onClose, onSaved, prefill }) {
               id="new-party-input"
               type="text"
               className="form-input"
-              placeholder={type === 'sale' ? 'Customer name (e.g. Ramesh)' : 'Supplier name'}
+              placeholder={type === 'sale' ? 'Customer name' : 'Supplier name'}
               value={newPartyName}
               onChange={e => setNewPartyName(e.target.value)}
-              autoFocus
             />
           ) : (
             <select
@@ -484,6 +413,75 @@ export default function AddEntrySheet({ open, onClose, onSaved, prefill }) {
             </select>
           )}
         </div>
+
+        {/* ── Advanced Toggle ───────────────── */}
+        <button 
+          type="button" 
+          onClick={() => setShowAdvanced(!showAdvanced)} 
+          style={{ 
+            background: 'none', border: 'none', color: 'var(--color-primary)', 
+            fontSize: 'var(--text-sm)', fontWeight: 'bold', width: '100%', 
+            textAlign: 'center', margin: '16px 0', cursor: 'pointer', padding: 8
+          }}
+        >
+          {showAdvanced ? 'Hide Advanced Options ▲' : 'More Options (Qty, Mode, Due) ▼'}
+        </button>
+
+        {showAdvanced && (
+          <div style={{ background: 'var(--color-bg-muted)', padding: 'var(--space-3)', borderRadius: 'var(--radius-md)', marginBottom: 'var(--space-4)' }}>
+            {/* ── Qty ──────────────────── */}
+            <div className="form-group mb-4">
+              <label className="form-label">{t('transaction.quantity')}</label>
+              <input
+                id="qty-input"
+                type="number"
+                inputMode="decimal"
+                className={`form-input form-input-lg ${errors.qty ? 'error' : ''}`}
+                value={qty}
+                onChange={e => { setQty(e.target.value); setErrors(er => ({...er, qty: ''})); }}
+                min="0.01"
+                step="0.01"
+                placeholder="1"
+              />
+              {errors.qty && <span className="form-error">⚠ {errors.qty}</span>}
+            </div>
+
+            {/* ── Payment Mode ─────────────────── */}
+            <div className="form-group mb-4">
+              <label className="form-label">{t('transaction.payment_mode')}</label>
+              <div className="payment-mode-group">
+                {MODES.map(m => (
+                  <button
+                    key={m}
+                    id={`mode-${m}-btn`}
+                    type="button"
+                    className={`payment-mode-btn ${mode === m ? `active ${m}` : ''}`}
+                    onClick={() => setMode(m)}
+                  >
+                    {MODE_ICONS[m]}
+                    {t(`home.${m}`)}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* ── Paid / Pending ───────────────── */}
+            <div className="type-toggle" style={{ borderRadius: 'var(--radius-md)' }}>
+              {STATUSES.map(s => (
+                <button
+                  key={s}
+                  id={`status-${s}-btn`}
+                  type="button"
+                  className={`type-btn ${status === s ? (s === 'paid' ? 'active sale' : 'active purchase') : ''}`}
+                  onClick={() => setStatus(s)}
+                >
+                  {s === 'paid' ? '✓ ' : '⏳ '}
+                  {t(`transaction.${s}`)}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* ── Save Button ───────────────────── */}
         <button

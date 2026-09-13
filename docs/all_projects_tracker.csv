@@ -1,0 +1,14 @@
+Project,Description,Tech Stack,Domain,Status,Last Active,Location
+Bookyzy (Tally_tasker),Digital khata book for Indian shop owners. OTP login / ledger / OCR / UPI SMS auto-entry / invoice generator / GST reports / WhatsApp integration / AI chat / ML credit scoring / Android app via Capacitor,React + Vite + Node.js + Express + SQLite + Dexie + Capacitor,SaaS / Fintech,Completed (Play Store Pending),Sep 2026,D:\Documents\Tally_tasker
+Goose Inventory Manager,Inventory management system for Goose operations.,React,Inventory / Operations,Unknown - needs review,Aug 2026,D:\Documents\Goose-Inventory-Manager
+Surya Project,Project for Surya. Exact scope unknown without opening.,Unknown,Unknown,Unknown - needs review,Aug 2026,D:\Documents\surya_project
+CIP Dashboard (UBON),Cleaning-In-Place cycle monitoring dashboard for UBON food plant. React-based live dashboard.,React + Vite,Industrial / Food Manufacturing,Active / Ongoing,Aug 2026,D:\Documents\cip-dashboard-react_backup_41
+EMS AIDS,Energy Monitoring System configuration and support. Meter lists and plant structure sheets.,Config files + Excel + PDF,Industrial / Energy,Reference / Support,Aug 2026,D:\Documents\EMS_AIDS
+UBON Dashboard (Backup),CIP and plant monitoring dashboard for UBON - version on C drive.,React,Industrial / Food Manufacturing,Ongoing,Jul 2026,C:\Users\DELL\Documents\UBON_DASHBOARD
+Chilling Dashboard,Real-time chilling plant monitoring dashboard. Docker + Node-RED simulation + InfluxDB integration.,React + Vite + Docker + InfluxDB + Node-RED,Industrial / Cold Chain,Completed,Jul 2026,D:\Documents\chilling_dashboard
+PIDB - ITC Factory Dashboards,Factory dashboard system for ITC using Siemens IIH. Multiple machine detail dashboards via Python scripts. Sandwich / Grinding / Cooling / Packing areas.,Python + Node-RED + JSON dashboards + Siemens IIH,Industrial / FMCG Manufacturing,Completed,Jun 2026,D:\Documents\PIDB
+PI Dashboards (Exported),Exported JSON dashboard files for PI factory - Factory Overview / Sandwich / Grinding / Packing / VFD overview.,JSON (Siemens IIH),Industrial / FMCG Manufacturing,Completed,Jun 2026,D:\Documents\pi Dashboards
+EDGE APP WORKSPACE,Siemens Industrial Edge application workspace. PI Studio dashboards and edge device configs.,Siemens PI Studio + Edge,Industrial Automation,Active / Reference,May 2026,D:\Documents\EDGE_APP_WORKSPACE
+HMI Screens - Chilling,HMI screen designs for chilling plant.,HMI / SCADA,Industrial / Cold Chain,Completed,Jul 2026,D:\Downloads\chilling hmi screens
+HMI Project,HMI project files - likely Siemens TIA Portal.,TIA Portal,Industrial Automation,Reference,Apr 2026,D:\Downloads\HMIProject
+Cheese HT Daily Files,30-day daily operational files for Cheese High Temperature process. Data logs and reports.,Excel / Operational data,Food Manufacturing,Data / Reference,Jul 2026,D:\Downloads\CheeseHT_30day_daily_files
